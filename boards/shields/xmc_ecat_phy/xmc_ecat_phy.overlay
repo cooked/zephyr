@@ -1,0 +1,50 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	xmc_ecat_phy_leds {
+		compatible = "gpio-leds";
+
+		xmc_ecat_phy_led1: led1 {
+			gpios = <&xmc_relax_x1 32 GPIO_ACTIVE_LOW>; /* P1.14 */
+			label = "ECAT PHY LED1";
+		};
+
+		xmc_ecat_phy_led2: led2 {
+			gpios = <&xmc_relax_x2 5 GPIO_ACTIVE_LOW>; /* P0.14 */
+			label = "ECAT PHY LED2";
+		};
+
+		xmc_ecat_phy_led3: led3 {
+			gpios = <&xmc_relax_x2 7 GPIO_ACTIVE_LOW>; /* P3.14 */
+			label = "ECAT PHY LED3";
+		};
+
+		xmc_ecat_phy_led4: led4 {
+			gpios = <&xmc_relax_x2 6 GPIO_ACTIVE_LOW>; /* P0.15 */
+			label = "ECAT PHY LED4";
+		};
+
+		xmc_ecat_phy_led5: led5 {
+			gpios = <&xmc_relax_x2 11 GPIO_ACTIVE_LOW>; /* P1.2 */
+			label = "ECAT PHY LED5";
+		};
+
+		xmc_ecat_phy_led6: led6 {
+			gpios = <&xmc_relax_x2 1 GPIO_ACTIVE_LOW>; /* P3.13 */
+			label = "ECAT PHY LED6";
+		};
+
+		xmc_ecat_phy_led7: led7 {
+			gpios = <&xmc_relax_x2 23 GPIO_ACTIVE_LOW>; /* P5.3 */
+			label = "ECAT PHY LED7";
+		};
+
+		xmc_ecat_phy_led8: led8 {
+			gpios = <&xmc_relax_x2 3 GPIO_ACTIVE_LOW>; /* P3.11 */
+			label = "ECAT PHY LED8";
+		};
+	};
+};

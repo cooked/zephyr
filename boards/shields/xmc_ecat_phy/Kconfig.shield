@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config SHIELD_XMC_ECAT_PHY
+	def_bool $(shields_list_contains,xmc_ecat_phy)

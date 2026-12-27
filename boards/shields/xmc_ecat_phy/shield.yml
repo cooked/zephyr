@@ -1,0 +1,6 @@
+shield:
+  name: xmc_ecat_phy
+  full_name: XMC EtherCAT PHY Board
+  vendor: infineon
+  supported_features:
+    - gpio
