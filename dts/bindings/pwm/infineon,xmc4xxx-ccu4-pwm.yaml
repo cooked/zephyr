@@ -75,6 +75,31 @@ properties:
       The range for the prescaler values is [0, 15].
       Reducing prescaler value will improve resolution but decrease the maximum period.
 
+  interrupts:
+    description: |
+      Interrupts of the service request lines 0 to 3. They are only needed for
+      PWM capture.
+
+  capture-inputs:
+    type: string-array
+    description: |
+      Input signals of slices 0 to 3 for PWM capture, one entry for each slice.
+      The letter is the last one of the signal name CCU4x.INyz in the pin
+      function tables of the reference manual, where x is the module, y the
+      slice and z the input.
+
+      For example, P0.15 is the input CCU42.IN2C. To capture a signal on this
+      pin with channel 2 of pwm_ccu42:
+
+        &pwm_ccu42 {
+            capture-inputs = "A", "A", "C", "A";
+        };
+
+      Inputs that are pins do not need a pinctrl entry, as they are inputs after
+      reset. An output pin can be captured as well.
+    enum: ["A", "B", "C", "D", "E", "F", "G", "H",
+           "I", "J", "K", "L", "M", "N", "O", "P"]
+
   "#pwm-cells":
     const: 3
 

@@ -63,6 +63,7 @@
 		pwm_ccu40: ccu40@4000c000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x4000c000 0x4000>;
+			interrupts = <44 1>, <45 1>, <46 1>, <47 1>;
 			#pwm-cells = <3>;
 			status = "disabled";
 		};
@@ -77,6 +78,7 @@
 		pwm_ccu41: ccu41@40010000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x40010000 0x4000>;
+			interrupts = <48 1>, <49 1>, <50 1>, <51 1>;
 			#pwm-cells = <3>;
 			status = "disabled";
 		};
@@ -91,6 +93,7 @@
 		pwm_ccu42: ccu42@40014000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x40014000 0x4000>;
+			interrupts = <52 1>, <53 1>, <54 1>, <55 1>;
 			#pwm-cells = <3>;
 			status = "disabled";
 		};
@@ -141,6 +144,7 @@
 		pwm_ccu43: ccu43@48004000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x48004000 0x4000>;
+			interrupts = <56 1>, <57 1>, <58 1>, <59 1>;
 			#pwm-cells = <3>;
 			status = "disabled";
 		};
