@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx LED and touch-sense unit (LEDTS)
+
+description: |
+  The unit drives a LED matrix and measures capacitive touch pads. It has one
+  time slice for each LED column and one for the touch pads. The slices repeat
+  all the time. One slice takes 256 * clock-divider / f_PERIPH, and one time
+  frame takes the sum of the slices. With touch pads, there are always at least two
+  column slices, also if there are fewer columns.
+
+  Example with 4 columns at a frame rate of 160 Hz (f_PERIPH = 144 MHz):
+
+    #include <zephyr/dt-bindings/input/input-event-codes.h>
+
+    &ledts_col0_p2_1 {
+      drive-strength = "strong-soft-edge";
+      drive-push-pull;
+      hwctrl = "disabled";
+    };
+
+    /* ... the other pins ... */
+
+    &ledts_tsin6_p2_15 {
+      drive-strength = "strong-soft-edge";
+      drive-push-pull;
+    };
+
+    &ledts0 {
+      pinctrl-0 = <&ledts_col0_p2_1 &ledts_col1_p2_0 &ledts_col2_p2_7
+                   &ledts_col3_p2_6 &ledts_line0_p3_7 &ledts_tsin6_p2_15>;
+      pinctrl-names = "default";
+      clock-divider = <703>;
+      status = "okay";
+
+      leds {
+        compatible = "infineon,xmc4xxx-ledts-led";
+        columns = <4>;
+
+        led_0 {
+          column = <0>;
+          line = <0>;
+        };
+      };
+
+      touch {
+        compatible = "infineon,xmc4xxx-ledts-touch";
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        pad@6 {
+          reg = <6>;
+          threshold = <30>;
+          zephyr,code = <INPUT_KEY_0>;
+        };
+      };
+    };
+
+compatible: "infineon,xmc4xxx-ledts"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  clock-divider:
+    type: int
+    required: true
+    min: 1
+    max: 65535
+    description: |
+      Divider from f_PERIPH to the clock of the time slices.

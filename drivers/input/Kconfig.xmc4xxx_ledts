@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config INPUT_XMC4XXX_LEDTS
+	bool "Infineon XMC4xxx touch pad driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_LEDTS_TOUCH_ENABLED
+	select MFD
+	help
+	  Enable the driver for capacitive touch pads on the LED and touch-sense
+	  unit (LEDTS) of the Infineon XMC4xxx series.

@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx LED matrix
+
+description: |
+  LED matrix on the LED and touch-sense unit, which must be the parent node.
+
+  The hardware has one brightness for each column. A new brightness for a LED
+  changes all the LEDs of its column that are on.
+
+compatible: "infineon,xmc4xxx-ledts-led"
+
+include: led-controller.yaml
+
+properties:
+  columns:
+    type: int
+    required: true
+    min: 1
+    max: 8
+    description: |
+      Number of columns (time slices). With touch pads, the maximum is 7 and the
+      columns are COL0 to COL[columns - 1]. Without touch pads, the columns are
+      COL0 to COL[columns - 2] and COLA.
+
+  column-active-high:
+    type: boolean
+    description: |
+      The column output is high while the column is active. The default is low.
+
+  line-active-low:
+    type: boolean
+    description: |
+      A LED is on if its line output is low. The default is high.
+
+child-binding:
+  properties:
+    column:
+      type: int
+      required: true
+      min: 0
+      max: 7
+      description: |
+        Column output of the LED: 0 to 6 for COL0 to COL6, 7 for COLA.
+
+    line:
+      type: int
+      required: true
+      min: 0
+      max: 7
+      description: |
+        Line output of the LED: 0 to 7 for LINE0 to LINE7.

@@ -110,4 +110,9 @@ config HAS_XMCLIB_EBU
 	help
 	  Enable XMCLIB EBU
 
+config HAS_XMCLIB_LEDTS
+	bool
+	help
+	  Enable XMCLIB LEDTS
+
 endif # HAS_XMCLIB

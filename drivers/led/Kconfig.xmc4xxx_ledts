@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config LED_XMC4XXX_LEDTS
+	bool "Infineon XMC4xxx LED matrix driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_LEDTS_LED_ENABLED
+	select MFD
+	help
+	  Enable the driver for a LED matrix on the LED and touch-sense unit
+	  (LEDTS) of the Infineon XMC4xxx series.

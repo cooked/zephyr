@@ -1157,4 +1157,107 @@
 		pinmux = <XMC4XXX_PINMUX_SET(4, 1, 0)>;
 		hwctrl = "periph2";
 	};
+
+	/omit-if-no-ref/ ledts_col0_p0_9: ledts_col0_p0_9 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 9, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col0_p2_1: ledts_col0_p2_1 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 1, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col1_p0_10: ledts_col1_p0_10 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 10, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col1_p2_0: ledts_col1_p2_0 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 0, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col2_p0_0: ledts_col2_p0_0 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 0, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col2_p2_7: ledts_col2_p2_7 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 7, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col3_p0_1: ledts_col3_p0_1 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 1, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_col3_p2_6: ledts_col3_p2_6 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 6, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_cola_p3_2: ledts_cola_p3_2 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 2, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_cola_p5_7: ledts_cola_p5_7 {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 7, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line0_p2_2: ledts_line0_p2_2 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 2, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line1_p2_3: ledts_line1_p2_3 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 3, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line2_p2_4: ledts_line2_p2_4 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 4, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line3_p2_5: ledts_line3_p2_5 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 5, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line4_p2_8: ledts_line4_p2_8 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 8, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line5_p2_9: ledts_line5_p2_9 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 9, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_line6_p2_15: ledts_line6_p2_15 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 15, 4)>;
+	};
+
+	/omit-if-no-ref/ ledts_tsin0_p2_2: ledts_tsin0_p2_2 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 2, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin1_p2_3: ledts_tsin1_p2_3 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 3, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin2_p2_4: ledts_tsin2_p2_4 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 4, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin3_p2_5: ledts_tsin3_p2_5 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 5, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin4_p2_8: ledts_tsin4_p2_8 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 8, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin5_p2_9: ledts_tsin5_p2_9 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 9, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ ledts_tsin6_p2_15: ledts_tsin6_p2_15 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 15, 4)>;	/* line output if not measured */
+		hwctrl = "periph1";
+	};
 };

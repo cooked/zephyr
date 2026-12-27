@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config MFD_XMC4XXX_LEDTS
+	bool "Infineon XMC4xxx LED and touch-sense unit"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_LEDTS_ENABLED
+	select PINCTRL
+	help
+	  Enable the LED and touch-sense unit (LEDTS) of the Infineon XMC4xxx
+	  series. The LED driver and the input driver use it.

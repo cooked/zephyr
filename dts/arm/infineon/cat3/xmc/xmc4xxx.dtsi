@@ -366,6 +366,13 @@
 			status = "disabled";
 		};
 
+		ledts0: ledts@48010000 {
+			compatible = "infineon,xmc4xxx-ledts";
+			reg = <0x48010000 0x100>;
+			interrupts = <102 62>;
+			status = "disabled";
+		};
+
 		sdmmc: sdmmc@4801c000 {
 			compatible = "infineon,xmc4xxx-sdmmc";
 			reg = <0x4801c000 0x100>;

@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx touch pads
+
+description: |
+  Capacitive touch pads on the LED and touch-sense unit, which must be the
+  parent node.
+
+  The unit lets one pad oscillate in each time frame and counts the
+  oscillations. A finger adds capacitance, which makes the count lower. The
+  driver compares the count with a slow average, the baseline. With
+  CONFIG_INPUT_LOG_LEVEL_DBG=y it prints the counts, which helps to find the
+  threshold.
+
+  The pads are measured one after the other from TSIN0 to the highest pad in the
+  device tree. Pads that are not used also take their time, so start at TSIN0.
+
+compatible: "infineon,xmc4xxx-ledts-touch"
+
+include: base.yaml
+
+properties:
+  "#address-cells":
+    required: true
+    const: 1
+
+  "#size-cells":
+    required: true
+    const: 0
+
+  accumulate:
+    type: int
+    default: 1
+    min: 1
+    max: 16
+    description: |
+      Number of time frames in which the oscillations of a pad are added up.
+
+  debounce-scans:
+    type: int
+    default: 3
+    min: 1
+    max: 255
+    description: |
+      Number of measurements in a row that must agree before a key changes.
+
+  max-touch-ms:
+    type: int
+    default: 30000
+    description: |
+      Longest time of a touch. After it, the driver releases the key and uses the
+      present count as the new baseline, so that a change of the environment does
+      not hold a key for ever. The value 0 turns this off.
+
+  low-extension-clocks:
+    type: int
+    default: 1
+    enum: [1, 4, 8, 16]
+    description: |
+      Number of f_PERIPH clocks by which the low phase of the oscillation is
+      longer. The default is the hardware default.
+
+  external-pull-up:
+    type: boolean
+    description: |
+      The pads have external pull-up resistors to COLA. The default is the
+      internal pull-up.
+
+child-binding:
+  description: Touch pad
+
+  properties:
+    reg:
+      type: array
+      required: true
+      description: Number of the TSIN input, 0 to 7.
+
+    zephyr,code:
+      type: int
+      required: true
+      description: Key code to emit.
+
+    threshold:
+      type: int
+      required: true
+      min: 1
+      max: 999
+      description: |
+        Drop of the count, in 1/1000 of the baseline, at which the pad is
+        touched. The key is released at half of this value.
+
+    oscillation-window:
+      type: int
+      default: 255
+      min: 1
+      max: 255
+      description: |
+        Part of the time slice, in 1/256, in which the pad oscillates.
