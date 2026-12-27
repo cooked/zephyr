@@ -29,6 +29,26 @@ LOG_MODULE_REGISTER(spi_xmc4xxx);
 #define SPI_XMC4XXX_DMA_RX_DONE_FLAG BIT(1)
 #define SPI_XMC4XXX_DMA_TX_DONE_FLAG BIT(2)
 
+#if defined(CONFIG_SPI_XMC4XXX_INTERRUPT) && defined(CONFIG_SPI_PERIPHERAL)
+#define SPI_XMC4XXX_PERIPHERAL 1
+#endif
+
+/* The property is not in the device tree */
+#define NOT_SET UINT8_MAX
+
+/* Entries of the FIFO buffer for each direction in peripheral mode */
+#define FIFO_SIZE 16
+
+/* Constant levels at the input stages of the shift clock and of the select signal */
+#define DXCR_HIGH ((7 << USIC_CH_DX1CR_DSEL_Pos) | USIC_CH_DX1CR_INSW_Msk)
+#define DXCR_LOW  (DXCR_HIGH | USIC_CH_DX1CR_DPOL_Msk)
+
+/* The location in the transmit buffer selects the direction of the data pin in half-duplex mode */
+#define TBUF_INPUT  0
+#define TBUF_OUTPUT 4
+
+/* Value of CCR.HPCEN by which the channel controls the direction of the DOUT0 pin */
+#define PORT_CONTROL_DOUT0 1
 
 #ifdef CONFIG_SPI_XMC4XXX_DMA
 static const uint8_t __aligned(4) tx_dummy_data;
@@ -38,6 +58,9 @@ struct spi_xmc4xxx_config {
 	XMC_USIC_CH_t *spi;
 	const struct pinctrl_dev_config *pcfg;
 	uint8_t miso_src;
+	uint8_t sclk_src;
+	uint8_t cs_src;
+	uint8_t fifo_offset;
 #if defined(CONFIG_SPI_XMC4XXX_INTERRUPT)
 	void (*irq_config_func)(const struct device *dev);
 #endif
@@ -58,6 +81,14 @@ struct spi_xmc4xxx_dma_stream {
 
 struct spi_xmc4xxx_data {
 	struct spi_context ctx;
+	/* The present frame receives data in half-duplex mode */
+	bool half_duplex_rx;
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+	/* Frames until the end of the transfer */
+	size_t frames_left;
+	/* Frames that are in the transmit FIFO or were sent, but have not been received yet */
+	size_t frames_queued;
+#endif
 #if defined(CONFIG_SPI_XMC4XXX_DMA)
 	struct spi_xmc4xxx_dma_stream dma_rx;
 	struct spi_xmc4xxx_dma_stream dma_tx;
@@ -107,18 +138,39 @@ static void spi_xmc4xxx_flush_rx(XMC_USIC_CH_t *spi)
 	}
 }
 
+static void spi_xmc4xxx_store_frame(const struct device *dev)
+{
+	struct spi_xmc4xxx_data *data = dev->data;
+	const struct spi_xmc4xxx_config *config = dev->config;
+	struct spi_context *ctx = &data->ctx;
+	uint8_t rx_data = XMC_SPI_CH_GetReceivedData(config->spi);
+
+	/* In half-duplex mode, this is what the channel itself has sent */
+	if ((ctx->config->operation & SPI_HALF_DUPLEX) && !data->half_duplex_rx) {
+		return;
+	}
+
+	if (spi_context_rx_buf_on(ctx)) {
+		*ctx->rx_buf = rx_data;
+	}
+	spi_context_update_rx(ctx, 1, 1);
+}
+
 static void spi_xmc4xxx_shift_frames(const struct device *dev)
 {
 	struct spi_xmc4xxx_data *data = dev->data;
 	const struct spi_xmc4xxx_config *config = dev->config;
 	struct spi_context *ctx = &data->ctx;
+	bool half_duplex = (ctx->config->operation & SPI_HALF_DUPLEX) != 0;
 	uint8_t tx_data = 0;
-	uint8_t rx_data;
 	uint32_t status;
 
 	if (spi_context_tx_buf_on(ctx)) {
 		tx_data = ctx->tx_buf[0];
 	}
+
+	/* The data line is an input as soon as there is nothing more to send */
+	data->half_duplex_rx = half_duplex && !spi_context_tx_on(ctx);
 
 	XMC_SPI_CH_ClearStatusFlag(config->spi,
 				   XMC_SPI_CH_STATUS_FLAG_TRANSMIT_SHIFT_INDICATION |
@@ -127,7 +179,14 @@ static void spi_xmc4xxx_shift_frames(const struct device *dev)
 
 	spi_context_update_tx(ctx, 1, 1);
 
-	XMC_SPI_CH_Transmit(config->spi, tx_data, XMC_SPI_CH_MODE_STANDARD);
+	if (half_duplex) {
+		while (XMC_USIC_CH_GetTransmitBufferStatus(config->spi) ==
+		       XMC_USIC_CH_TBUF_STATUS_BUSY) {
+		}
+		config->spi->TBUF[data->half_duplex_rx ? TBUF_INPUT : TBUF_OUTPUT] = tx_data;
+	} else {
+		XMC_SPI_CH_Transmit(config->spi, tx_data, XMC_SPI_CH_MODE_STANDARD);
+	}
 
 #if defined(CONFIG_SPI_XMC4XXX_INTERRUPT)
 	return;
@@ -150,13 +209,185 @@ static void spi_xmc4xxx_shift_frames(const struct device *dev)
 		}
 	}
 
-	rx_data = XMC_SPI_CH_GetReceivedData(config->spi);
-
-	if (spi_context_rx_buf_on(ctx)) {
-		*ctx->rx_buf = rx_data;
-	}
-	spi_context_update_rx(ctx, 1, 1);
+	spi_xmc4xxx_store_frame(dev);
 }
+
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+static void spi_xmc4xxx_peripheral_fill_tx(const struct device *dev)
+{
+	struct spi_xmc4xxx_data *data = dev->data;
+	const struct spi_xmc4xxx_config *config = dev->config;
+	struct spi_context *ctx = &data->ctx;
+
+	/* Without data in the FIFO, the hardware sends ones and still receives */
+	while (spi_context_tx_on(ctx) && data->frames_queued < FIFO_SIZE) {
+		XMC_USIC_CH_TXFIFO_PutData(config->spi,
+					   spi_context_tx_buf_on(ctx) ? ctx->tx_buf[0] : 0);
+		spi_context_update_tx(ctx, 1, 1);
+		data->frames_queued++;
+	}
+}
+
+/* Moves the received frames from the FIFO to the buffer */
+static void spi_xmc4xxx_peripheral_drain_rx(const struct device *dev)
+{
+	struct spi_xmc4xxx_data *data = dev->data;
+	const struct spi_xmc4xxx_config *config = dev->config;
+	struct spi_context *ctx = &data->ctx;
+
+	while (data->frames_left > 0 && !XMC_USIC_CH_RXFIFO_IsEmpty(config->spi)) {
+		uint8_t rx_data = XMC_USIC_CH_RXFIFO_GetData(config->spi);
+
+		if (spi_context_rx_buf_on(ctx)) {
+			*ctx->rx_buf = rx_data;
+		}
+		/* The return value of the transfer has only the frames with a receive buffer */
+		if (spi_context_rx_on(ctx)) {
+			spi_context_update_rx(ctx, 1, 1);
+		}
+
+		data->frames_left--;
+		if (data->frames_queued > 0) {
+			data->frames_queued--;
+		}
+	}
+}
+
+static void spi_xmc4xxx_peripheral_flush(XMC_USIC_CH_t *spi)
+{
+	XMC_USIC_CH_TXFIFO_Flush(spi);
+	XMC_USIC_CH_SetTransmitBufferStatus(spi, XMC_USIC_CH_TBUF_STATUS_SET_IDLE);
+
+	/* The receive buffers of the shift unit move to the FIFO when it has space */
+	do {
+		XMC_USIC_CH_RXFIFO_Flush(spi);
+	} while (!XMC_USIC_CH_RXFIFO_IsEmpty(spi));
+}
+
+static void spi_xmc4xxx_peripheral_update(const struct device *dev)
+{
+	struct spi_xmc4xxx_data *data = dev->data;
+	const struct spi_xmc4xxx_config *config = dev->config;
+	XMC_USIC_CH_t *spi = config->spi;
+	size_t total = data->ctx.max_count;
+	uint32_t limit;
+
+	do {
+		bool cs_end = (spi->PSR_SSCMode & USIC_CH_PSR_SSCMode_DX2TEV_Msk) != 0;
+
+		spi->PSCR = USIC_CH_PSR_SSCMode_DX2TEV_Msk;
+
+		spi_xmc4xxx_peripheral_drain_rx(dev);
+
+		/* The controller can end the transfer early */
+		if (data->frames_left == 0 || (cs_end && data->frames_left < total)) {
+			XMC_USIC_CH_RXFIFO_DisableEvent(spi,
+							XMC_USIC_CH_RXFIFO_EVENT_CONF_STANDARD);
+			spi->PCR_SSCMode &= ~USIC_CH_PCR_SSCMode_DX2TIEN_Msk;
+			spi_xmc4xxx_peripheral_flush(spi);
+			spi_context_complete(&data->ctx, dev, 0);
+			return;
+		}
+
+		spi_xmc4xxx_peripheral_fill_tx(dev);
+
+		/* The next interrupt is when there are more than limit frames in the FIFO */
+		limit = MIN(data->frames_left, FIFO_SIZE / 2) - 1;
+		spi->RBCTR = (spi->RBCTR & ~USIC_CH_RBCTR_LIMIT_Msk) |
+			     (limit << USIC_CH_RBCTR_LIMIT_Pos);
+	} while (XMC_USIC_CH_RXFIFO_GetLevel(spi) > limit);
+}
+
+static int spi_xmc4xxx_peripheral_transceive(const struct device *dev)
+{
+	struct spi_xmc4xxx_data *data = dev->data;
+	const struct spi_xmc4xxx_config *config = dev->config;
+	XMC_USIC_CH_t *spi = config->spi;
+	unsigned int key;
+
+	if (data->ctx.max_count == 0) {
+		spi_context_complete(&data->ctx, dev, 0);
+		return spi_context_wait_for_completion(&data->ctx);
+	}
+
+	spi_xmc4xxx_peripheral_flush(spi);
+	data->frames_left = data->ctx.max_count;
+	data->frames_queued = 0;
+
+	key = irq_lock();
+	spi->PSCR = USIC_CH_PSR_SSCMode_DX2TEV_Msk;
+	spi->PCR_SSCMode |= USIC_CH_PCR_SSCMode_DX2TIEN_Msk;
+	XMC_USIC_CH_RXFIFO_EnableEvent(spi, XMC_USIC_CH_RXFIFO_EVENT_CONF_STANDARD);
+	spi_xmc4xxx_peripheral_update(dev);
+	irq_unlock(key);
+
+	return spi_context_wait_for_completion(&data->ctx);
+}
+
+/*
+ * The shift unit takes over a new word length and the end of a frame with an edge of the shift
+ * clock. Without this function, the first frame after a change between the controller and the
+ * peripheral mode can be a frame with a single bit. The select signal is inactive and the clock
+ * signal is low afterwards.
+ */
+static void spi_xmc4xxx_peripheral_settle(XMC_USIC_CH_t *spi)
+{
+	spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SELIN] = DXCR_LOW;
+	for (int i = 0; i < 4; i++) {
+		spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SCLKIN] = DXCR_HIGH;
+		k_busy_wait(1);
+		spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SCLKIN] = DXCR_LOW;
+		k_busy_wait(1);
+	}
+}
+
+static int spi_xmc4xxx_peripheral_configure(const struct device *dev,
+					    const struct spi_config *spi_cfg)
+{
+	const struct spi_xmc4xxx_config *config = dev->config;
+	XMC_USIC_CH_t *spi = config->spi;
+	const XMC_SPI_CH_CONFIG_t usic_cfg = {.bus_mode = XMC_SPI_CH_BUS_MODE_SLAVE};
+	bool cs_active_high = (spi_cfg->operation & SPI_CS_ACTIVE_HIGH) != 0;
+	bool cpol = (SPI_MODE_GET(spi_cfg->operation) & SPI_MODE_CPOL) != 0;
+
+	/* The input stages must not change while the channel is on */
+	XMC_SPI_CH_SetInputSource(spi, XMC_SPI_CH_INPUT_DIN0, config->miso_src);
+
+	XMC_SPI_CH_Init(spi, &usic_cfg);
+	spi->PCR_SSCMode = 0;
+	if (SPI_MODE_GET(spi_cfg->operation) & SPI_MODE_CPHA) {
+		XMC_SPI_CH_DataLatchedInTrailingEdge(spi);
+	} else {
+		XMC_SPI_CH_DataLatchedInLeadingEdge(spi);
+	}
+
+	if (spi_cfg->operation & SPI_TRANSFER_LSB) {
+		XMC_SPI_CH_SetBitOrderLsbFirst(spi);
+	} else {
+		XMC_SPI_CH_SetBitOrderMsbFirst(spi);
+	}
+	XMC_SPI_CH_SetWordLength(spi, 8);
+
+	XMC_USIC_CH_TXFIFO_Configure(spi, config->fifo_offset, XMC_USIC_CH_FIFO_SIZE_16WORDS, 0);
+	XMC_USIC_CH_RXFIFO_Configure(spi, config->fifo_offset + FIFO_SIZE,
+				     XMC_USIC_CH_FIFO_SIZE_16WORDS, 0);
+
+	XMC_SPI_CH_Start(spi);
+	spi_xmc4xxx_peripheral_settle(spi);
+
+	/* The shift clock is passive low and the select signal is active high in the channel */
+	spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SCLKIN] = (config->sclk_src << USIC_CH_DX1CR_DSEL_Pos) |
+						   USIC_CH_DX1CR_INSW_Msk |
+						   (cpol ? USIC_CH_DX1CR_DPOL_Msk : 0);
+	spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SELIN] =
+		(config->cs_src << USIC_CH_DX2CR_DSEL_Pos) | USIC_CH_DX2CR_INSW_Msk |
+		(cs_active_high ? 0 : USIC_CH_DX2CR_DPOL_Msk) |
+		(XMC_USIC_CH_INPUT_COMBINATION_MODE_FALLING_EDGE << USIC_CH_DX2CR_CM_Pos);
+	spi_xmc4xxx_peripheral_flush(spi);
+
+	return 0;
+}
+#endif /* SPI_XMC4XXX_PERIPHERAL */
 
 #if defined(CONFIG_SPI_XMC4XXX_INTERRUPT)
 static void spi_xmc4xxx_isr(const struct device *dev)
@@ -164,16 +395,19 @@ static void spi_xmc4xxx_isr(const struct device *dev)
 	DEVICE_DT_INST_ASSUME_ANY(dev);
 
 	struct spi_xmc4xxx_data *data = dev->data;
-	const struct spi_xmc4xxx_config *config = dev->config;
 	struct spi_context *ctx = &data->ctx;
-	uint8_t rx_data;
 
-	rx_data = XMC_SPI_CH_GetReceivedData(config->spi);
-
-	if (spi_context_rx_buf_on(ctx)) {
-		*ctx->rx_buf = rx_data;
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+	if (spi_context_is_peripheral(ctx)) {
+		/* Ignore an interrupt that was pending when the transfer ended */
+		if (data->frames_left > 0) {
+			spi_xmc4xxx_peripheral_update(dev);
+		}
+		return;
 	}
-	spi_context_update_rx(ctx, 1, 1);
+#endif
+
+	spi_xmc4xxx_store_frame(dev);
 
 	if (spi_context_tx_on(ctx) || spi_context_rx_on(ctx)) {
 		spi_xmc4xxx_shift_frames(dev);
@@ -197,6 +431,8 @@ static int spi_xmc4xxx_configure(const struct device *dev, const struct spi_conf
 	const struct spi_xmc4xxx_config *config = dev->config;
 	struct spi_context *ctx = &data->ctx;
 	uint16_t settings = spi_cfg->operation;
+	bool peripheral = (settings & SPI_OP_MODE_PERIPHERAL) != 0;
+	bool half_duplex = (settings & SPI_HALF_DUPLEX) != 0;
 	bool CPOL = SPI_MODE_GET(settings) & SPI_MODE_CPOL;
 	bool CPHA = SPI_MODE_GET(settings) & SPI_MODE_CPHA;
 	XMC_SPI_CH_CONFIG_t usic_cfg = {.baudrate = spi_cfg->frequency};
@@ -212,28 +448,57 @@ static int spi_xmc4xxx_configure(const struct device *dev, const struct spi_conf
 		clock_polarity_delay = true;
 	}
 
-	ctx->config = spi_cfg;
-
-	if (spi_cfg->operation & SPI_HALF_DUPLEX) {
-		LOG_ERR("Half-duplex not supported");
-		return -ENOTSUP;
-	}
-
-	if (spi_cfg->operation & SPI_OP_MODE_PERIPHERAL) {
-		LOG_ERR("Peripheral mode not supported");
-		return -ENOTSUP;
-	}
-
 	if (SPI_WORD_SIZE_GET(spi_cfg->operation) != 8) {
 		LOG_ERR("Only 8 bit word size is supported");
 		return -ENOTSUP;
 	}
 
+	if (peripheral && !IS_ENABLED(SPI_XMC4XXX_PERIPHERAL)) {
+		LOG_ERR("Peripheral mode needs CONFIG_SPI_PERIPHERAL and "
+			"CONFIG_SPI_XMC4XXX_INTERRUPT");
+		return -ENOTSUP;
+	}
+
+	if (peripheral && (config->sclk_src == NOT_SET || config->cs_src == NOT_SET ||
+			   config->fifo_offset == NOT_SET)) {
+		LOG_ERR("Peripheral mode needs sclk-src, cs-src and fifo-start-offset");
+		return -ENOTSUP;
+	}
+
+	if (half_duplex && (peripheral || (SPI_MODE_GET(settings) & SPI_MODE_LOOP))) {
+		LOG_ERR("Half-duplex is only supported in controller mode without loopback");
+		return -ENOTSUP;
+	}
+
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+	if (ctx->config != NULL && spi_context_is_peripheral(ctx)) {
+		spi_xmc4xxx_peripheral_settle(config->spi);
+	}
+#endif
+
 	ret = XMC_SPI_CH_Stop(config->spi);
 	if (ret != XMC_SPI_CH_STATUS_OK) {
 		return -EBUSY;
 	}
+
+	ctx->config = spi_cfg;
+
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+	if (peripheral) {
+		return spi_xmc4xxx_peripheral_configure(dev, spi_cfg);
+	}
+
+	/* The controller mode does not use the FIFO and has an internal clock */
+	config->spi->TBCTR &= ~USIC_CH_TBCTR_SIZE_Msk;
+	config->spi->RBCTR &= ~USIC_CH_RBCTR_SIZE_Msk;
+	config->spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SCLKIN] = 0;
+	config->spi->DXCR[XMC_SPI_CH_INPUT_SLAVE_SELIN] = 0;
+#endif
+
 	XMC_SPI_CH_Init(config->spi, &usic_cfg);
+	if (half_duplex) {
+		config->spi->CCR |= PORT_CONTROL_DOUT0 << USIC_CH_CCR_HPCEN_Pos;
+	}
 	XMC_SPI_CH_Start(config->spi);
 
 	if (SPI_MODE_GET(settings) & SPI_MODE_LOOP) {
@@ -297,6 +562,25 @@ static int spi_xmc4xxx_transceive(const struct device *dev, const struct spi_con
 		spi_context_release(ctx, ret);
 		return ret;
 	}
+
+#if defined(SPI_XMC4XXX_PERIPHERAL)
+	if (spi_context_is_peripheral(ctx)) {
+		spi_context_buffers_setup(ctx, tx_bufs, rx_bufs, 1);
+		if (spi_context_total_tx_len(ctx) > 0 &&
+		    !(SPI_MODE_GET(spi_cfg->operation) & SPI_MODE_CPHA)) {
+			/*
+			 * Erratum USIC_AI.017: the first bit of each frame, except for the first
+			 * frame, has the value from the frame before. Receiving works.
+			 */
+			LOG_ERR("Peripheral mode can only send data with SPI_MODE_CPHA");
+			ret = -ENOTSUP;
+		} else {
+			ret = spi_xmc4xxx_peripheral_transceive(dev);
+		}
+		spi_context_release(ctx, ret);
+		return ret;
+	}
+#endif
 
 	spi_xmc4xxx_flush_rx(config->spi);
 
@@ -497,7 +781,8 @@ static int spi_xmc4xxx_transceive_sync(const struct device *dev, const struct sp
 #if defined(CONFIG_SPI_XMC4XXX_DMA)
 	struct spi_xmc4xxx_data *data = dev->data;
 
-	if (data->dma_tx.dev_dma != NULL && data->dma_rx.dev_dma != NULL) {
+	if (data->dma_tx.dev_dma != NULL && data->dma_rx.dev_dma != NULL &&
+	    !(spi_cfg->operation & (SPI_OP_MODE_PERIPHERAL | SPI_HALF_DUPLEX))) {
 		return spi_xmc4xxx_transceive_dma(dev, spi_cfg, tx_bufs, rx_bufs, false, NULL,
 						  NULL);
 	}
@@ -654,23 +939,28 @@ static DEVICE_API(spi, spi_xmc4xxx_driver_api) = {
 		const struct spi_xmc4xxx_config *config = dev->config;                             \
 		uint8_t service_request;                                                           \
 		uint8_t irq_num;                                                                   \
-												   \
+                                                                                                   \
 		irq_num = DT_INST_IRQ_BY_NAME(index, rx, irq);                                     \
 		service_request = (irq_num - USIC_IRQ_MIN) % IRQS_PER_USIC;                        \
-												   \
+                                                                                                   \
 		XMC_SPI_CH_SelectInterruptNodePointer(                                             \
 			config->spi, XMC_SPI_CH_INTERRUPT_NODE_POINTER_RECEIVE, service_request);  \
 		XMC_SPI_CH_SelectInterruptNodePointer(                                             \
 			config->spi, XMC_SPI_CH_INTERRUPT_NODE_POINTER_ALTERNATE_RECEIVE,          \
 			service_request);                                                          \
-												   \
+		XMC_SPI_CH_SelectInterruptNodePointer(                                             \
+			config->spi, XMC_SPI_CH_INTERRUPT_NODE_POINTER_PROTOCOL, service_request); \
+		XMC_USIC_CH_RXFIFO_SetInterruptNodePointer(                                        \
+			config->spi, XMC_USIC_CH_RXFIFO_INTERRUPT_NODE_POINTER_STANDARD,           \
+			service_request);                                                          \
+                                                                                                   \
 		XMC_SPI_CH_EnableEvent(config->spi, XMC_SPI_CH_EVENT_STANDARD_RECEIVE |            \
-						    XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE);         \
-												   \
+							    XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE); \
+                                                                                                   \
 		IRQ_CONNECT(DT_INST_IRQ_BY_NAME(index, rx, irq),                                   \
 			    DT_INST_IRQ_BY_NAME(index, rx, priority), spi_xmc4xxx_isr,             \
 			    DEVICE_DT_INST_GET(index), 0);                                         \
-												   \
+                                                                                                   \
 		irq_enable(irq_num);                                                               \
 	}
 
@@ -703,6 +993,9 @@ static DEVICE_API(spi, spi_xmc4xxx_driver_api) = {
 		.spi = (XMC_USIC_CH_t *)DT_INST_REG_ADDR(index),                                   \
 		.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(index),                                     \
 		.miso_src = DT_INST_ENUM_IDX(index, miso_src),                                     \
+		.sclk_src = DT_INST_ENUM_IDX_OR(index, sclk_src, NOT_SET),                         \
+		.cs_src = DT_INST_ENUM_IDX_OR(index, cs_src, NOT_SET),                             \
+		.fifo_offset = DT_INST_PROP_OR(index, fifo_start_offset, NOT_SET),                 \
 		XMC4XXX_IRQ_HANDLER_STRUCT_INIT(index) XMC4XXX_IRQ_DMA_STRUCT_INIT(index)};        \
                                                                                                    \
 	SPI_DEVICE_DT_INST_DEFINE(index, spi_xmc4xxx_init, NULL, &xmc4xxx_data_##index,            \

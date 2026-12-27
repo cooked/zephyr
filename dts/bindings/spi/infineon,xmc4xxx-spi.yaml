@@ -1,7 +1,18 @@
 # Copyright (c) 2022 Schlumberger
 # SPDX-License-Identifier: Apache-2.0
 
-description: INFINEON XMC4XXX SPI controller
+description: |
+  INFINEON XMC4XXX SPI controller
+
+  In half-duplex mode (SPI_HALF_DUPLEX), the channel sends all the TX buffers first and receives
+  the RX buffers after that. The data line is the DOUT0 pin. It has to be one of the pins with
+  hardware port control and needs hwctrl = "periph1".
+
+  In peripheral mode, the pins are the opposite: DOUT0 is MISO and DX0 is MOSI. A transfer ends when
+  the buffers are complete or when the controller releases chip select. It has to be started before
+  the controller activates chip select. This mode needs interrupts. Because of the erratum
+  USIC_AI.017, it can only send data if the SPI mode has SPI_MODE_CPHA. Without it, it can only
+  receive.
 
 compatible: "infineon,xmc4xxx-spi"
 
@@ -16,7 +27,7 @@ properties:
       Connects the SPI SDI line (USIC DX0 input) to a specific GPIO pin.
       The USIC DX0 input is a multiplexer which connects to different GPIO pins.
       Refer to the XMC4XXX reference manual for the GPIO pin/mux mappings. DX0G
-      is the loopback input line.
+      is the loopback input line. In peripheral mode, this is the input for the MOSI pin.
     type: string
     required: true
     enum:
@@ -27,6 +38,41 @@ properties:
       - "DX0E"
       - "DX0F"
       - "DX0G"
+
+  sclk-src:
+    description: |
+      Connects the USIC DX1 input to the SCLK pin. Only needed for peripheral mode.
+    type: string
+    enum:
+      - "DX1A"
+      - "DX1B"
+      - "DX1C"
+      - "DX1D"
+      - "DX1E"
+      - "DX1F"
+
+  cs-src:
+    description: |
+      Connects the USIC DX2 input to the chip select pin. Only needed for peripheral mode.
+    type: string
+    enum:
+      - "DX2A"
+      - "DX2B"
+      - "DX2C"
+      - "DX2D"
+      - "DX2E"
+      - "DX2F"
+
+  fifo-start-offset:
+    description: |
+      First of the 32 entries that peripheral mode uses in the FIFO buffer: 0, 16 or 32. The
+      buffer has 64 entries, which are shared by both channels of a USIC. The controller mode
+      does not use the FIFO.
+    type: int
+    enum:
+      - 0
+      - 16
+      - 32
 
   interrupts:
     description: |
