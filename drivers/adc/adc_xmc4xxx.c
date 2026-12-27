@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <soc.h>
 #include <stdint.h>
+#include <string.h>
 #include <xmc_scu.h>
 #include <xmc_vadc.h>
 #include <zephyr/drivers/adc.h>
@@ -24,12 +25,19 @@ LOG_MODULE_REGISTER(adc_xmc4xxx);
 
 #define XMC4XXX_CHANNEL_COUNT 8
 
+/* The sum of 2^16 results with 12 bits fits in 32 bits */
+#define XMC4XXX_OVERSAMPLING_MAX 16
+
 struct adc_xmc4xxx_data {
 	struct adc_context ctx;
 	const struct device *dev;
 	uint16_t *buffer;
 	uint16_t *repeat_buffer;
 	uint8_t channel_mask;
+	uint8_t oversampling;
+	/* Number of scans until the present sample is complete */
+	uint32_t scans_left;
+	uint32_t sum[XMC4XXX_CHANNEL_COUNT];
 };
 
 struct adc_xmc4xxx_cfg {
@@ -49,6 +57,8 @@ static void adc_context_start_sampling(struct adc_context *ctx)
 	VADC_G_TypeDef *adc_group = config->base;
 
 	data->repeat_buffer = data->buffer;
+	data->scans_left = BIT(data->oversampling);
+	memset(data->sum, 0, sizeof(data->sum));
 
 	XMC_VADC_GROUP_ScanTriggerConversion(adc_group);
 
@@ -76,7 +86,22 @@ static void adc_xmc4xxx_isr(const struct device *dev)
 	/* Conversion has completed. */
 	while (channel_mask > 0) {
 		ch = find_lsb_set(channel_mask) - 1;
-		*data->buffer++ = XMC_VADC_GROUP_GetResult(adc_group, ch);
+		data->sum[ch] += XMC_VADC_GROUP_GetResult(adc_group, ch);
+		channel_mask &= ~BIT(ch);
+	}
+
+	data->scans_left--;
+	if (data->scans_left > 0) {
+		XMC_VADC_GROUP_ScanTriggerConversion(adc_group);
+		return;
+	}
+
+	channel_mask = data->channel_mask;
+	while (channel_mask > 0) {
+		ch = find_lsb_set(channel_mask) - 1;
+		/* The average, rounded to the nearest integer */
+		*data->buffer++ = (data->sum[ch] + BIT(data->oversampling) / 2) >>
+				  data->oversampling;
 		channel_mask &= ~BIT(ch);
 	}
 
@@ -130,9 +155,9 @@ static int start_read(const struct device *dev,
 		return -EINVAL;
 	}
 
-	if (sequence->oversampling) {
-		LOG_ERR("Oversampling not supported");
-		return -ENOTSUP;
+	if (sequence->oversampling > XMC4XXX_OVERSAMPLING_MAX) {
+		LOG_ERR("Invalid oversampling");
+		return -EINVAL;
 	}
 
 	ret = adc_xmc4xxx_validate_buffer_size(sequence);
@@ -154,6 +179,7 @@ static int start_read(const struct device *dev,
 	XMC_VADC_GROUP_InputClassInit(adc_group,  group_class, XMC_VADC_GROUP_CONV_STD, 0);
 
 	data->channel_mask = requested_channels;
+	data->oversampling = sequence->oversampling;
 	data->buffer = sequence->buffer;
 	adc_context_start_read(&data->ctx, sequence);
 
