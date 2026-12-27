@@ -1,0 +1,43 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Use the on-board serial flash with four data lines */
+
+/ {
+	aliases {
+		mspi0 = &usic2ch1;
+	};
+};
+
+/delete-node/ &n25q032a;
+
+&usic2ch1 {
+	compatible = "infineon,xmc4xxx-mspi";
+	pinctrl-0 = <&mspi_io0_p4_7_u2c1 &mspi_io1_p4_6_u2c1 &mspi_io2_p4_5_u2c1
+		     &mspi_io3_p4_4_u2c1 &mspi_sclk_p4_2_u2c1>;
+	/delete-property/ miso-src;
+	/delete-property/ cs-gpios;
+	/delete-property/ interrupts;
+	/delete-property/ interrupt-names;
+	io1-src = "DX0E";
+	fifo-start-offset = <0>;
+	ce-gpios = <&gpio4 3 GPIO_ACTIVE_LOW>;
+	clock-frequency = <DT_FREQ_K(14400)>;
+
+	n25q032a: flash@0 {
+		compatible = "jedec,nor";
+		reg = <0>;
+		size = <DT_SIZE_M(32)>;
+		jedec-id = [20 ba 16];
+		use-runtime-sfdp;
+		mspi-max-frequency = <DT_FREQ_K(14400)>;
+		mspi-io-mode = "MSPI_IO_MODE_QUAD_1_1_4";
+		mspi-data-rate = "MSPI_DATA_RATE_SINGLE";
+		mspi-cpp-mode = "MSPI_CPP_MODE_0";
+		mspi-endian = "MSPI_BIG_ENDIAN";
+		mspi-ce-polarity = "MSPI_CE_ACTIVE_LOW";
+	};
+};

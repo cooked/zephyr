@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config MSPI_XMC4XXX
+	bool "Infineon XMC4xxx MSPI controller driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_MSPI_ENABLED
+	select GPIO
+	select PINCTRL
+	help
+	  Enable the MSPI driver for the USIC channels of the Infineon XMC4xxx
+	  series.

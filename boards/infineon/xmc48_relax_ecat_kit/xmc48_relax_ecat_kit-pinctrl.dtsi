@@ -154,6 +154,37 @@
 	hwctrl = "disabled";
 };
 
+&mspi_io0_p4_7_u2c1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "periph1";
+};
+
+&mspi_io1_p4_6_u2c1 {
+	drive-strength = "strong-medium-edge";
+	hwctrl = "periph1";
+};
+
+&mspi_io2_p4_5_u2c1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	output-high;
+	hwctrl = "periph1";
+};
+
+&mspi_io3_p4_4_u2c1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	output-high;
+	hwctrl = "periph1";
+};
+
+&mspi_sclk_p4_2_u2c1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
 &sdmmc_p3_6_clk {
 	drive-strength = "strong-soft-edge";
 	drive-push-pull;

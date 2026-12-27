@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx MSPI controller
+
+description: |
+  Dual and quad SPI with a USIC channel of the Infineon XMC4xxx series.
+
+  The controller supports synchronous programmed I/O transfers in half duplex
+  controller mode, with up to four data lines at single data rate.
+
+  The data pins need hardware port control (hwctrl property of the pinctrl
+  node), as the channel changes their direction during a transfer. The
+  settings of the pinctrl nodes are effective as long as only one data line is
+  used, thus:
+
+  - IO0 has to be the DOUT0 output of the channel,
+  - IO1 has to be an input,
+  - IO2 and IO3 should be high outputs. This keeps the write protect and hold
+    functions, which many flash devices have on these pins, inactive.
+
+compatible: "infineon,xmc4xxx-mspi"
+
+include: [mspi-controller.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  clock-frequency:
+    required: true
+    description: |
+      Maximum frequency of the shift clock, in Hz. The clock is derived from
+      the peripheral clock by dividing it by an even number.
+
+      The channel samples the data in the middle of a clock cycle. Half a cycle
+      therefore has to be longer than the sum of the clock to output time of
+      the device and the input setup time of the channel, which is 23 ns.
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  io1-src:
+    type: string
+    required: true
+    enum:
+      - "DX0A"
+      - "DX0B"
+      - "DX0C"
+      - "DX0D"
+      - "DX0E"
+      - "DX0F"
+      - "DX0G"
+    description: |
+      Input of the USIC channel that is connected to the IO1 pin. It is used
+      for receiving on a single line. Refer to the reference manual for the
+      available pins.
+
+  fifo-start-offset:
+    type: int
+    required: true
+    description: |
+      First entry of the 32 entries that are used in the FIFO buffer. The
+      buffer has 64 entries, which are shared by both channels of a USIC. The
+      value has to be a multiple of 16.

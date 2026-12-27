@@ -1642,6 +1642,26 @@
 		pinmux = <XMC4XXX_PINMUX_SET(2, 6, 0)>;	/* CAN input src = RXDB */
 	};
 
+	/omit-if-no-ref/ mspi_io0_p4_7_u2c1: mspi_io0_p4_7_u2c1 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 7, 1)>;
+	};
+
+	/omit-if-no-ref/ mspi_io1_p4_6_u2c1: mspi_io1_p4_6_u2c1 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 6, 0)>;	/* USIC input src = DX0E */
+	};
+
+	/omit-if-no-ref/ mspi_io2_p4_5_u2c1: mspi_io2_p4_5_u2c1 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 5, 0)>;
+	};
+
+	/omit-if-no-ref/ mspi_io3_p4_4_u2c1: mspi_io3_p4_4_u2c1 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 4, 0)>;
+	};
+
+	/omit-if-no-ref/ mspi_sclk_p4_2_u2c1: mspi_sclk_p4_2_u2c1 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 2, 4)>;
+	};
+
 	/omit-if-no-ref/ sdmmc_p3_6_clk: sdmmc_p3_6_clk {
 		pinmux = <XMC4XXX_PINMUX_SET(3, 6, 0)>;
 		hwctrl = "periph1";
