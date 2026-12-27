@@ -1,0 +1,6 @@
+board:
+  name: xmc48_relax_ecat_kit
+  full_name: XMC4800 Relax EtherCAT Kit
+  vendor: infineon
+  socs:
+  - name: xmc4800

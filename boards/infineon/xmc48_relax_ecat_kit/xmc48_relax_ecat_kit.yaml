@@ -1,0 +1,27 @@
+identifier: xmc48_relax_ecat_kit
+name: XMC4800 Relax EtherCAT Kit
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+supported:
+  - adc
+  - can
+  - dma
+  - gpio
+  - i2c
+  - ptp_clock
+  - spi
+  - uart
+  - arduino_gpio
+  - arduino_i2c
+  - arduino_spi
+  - arduino_serial
+  - usbd
+  - watchdog
+  - netif:eth
+  - rtc
+ram: 256
+flash: 2048
+vendor: infineon

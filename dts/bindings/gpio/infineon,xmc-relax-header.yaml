@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4700/XMC4800 Relax Kit pin header
+
+description: |
+  GPIO pins exposed on the 40-pin headers X1 and X2 of the Infineon
+  XMC4700/XMC4800 Relax Kits.
+
+  This binding provides a nexus mapping where the parent pin is the pin number
+  (1 to 40) printed in the board user manual. Each header has its own node.
+  Power, ground, reset, CAN bus and hibernate pins are not mapped.
+
+compatible: "infineon,xmc-relax-header"
+
+include: [gpio-nexus.yaml, base.yaml]
