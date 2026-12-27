@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config RETAINED_MEM_XMC4XXX
+	bool "Infineon XMC4xxx retention memory driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_RETENTION_MEMORY_ENABLED
+	help
+	  Enable the driver for the retention memory in the hibernate domain
+	  of the Infineon XMC4xxx series.

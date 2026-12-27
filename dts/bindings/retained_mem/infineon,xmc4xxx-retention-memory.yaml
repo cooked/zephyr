@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon XMC4xxx retention memory. The 64 bytes are located in the hibernate
+  domain and keep their content over resets, and as long as VBAT is supplied.
+
+compatible: "infineon,xmc4xxx-retention-memory"
+
+include: base.yaml

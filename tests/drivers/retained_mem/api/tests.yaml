@@ -46,6 +46,11 @@ tests:
     tags:
       - drivers
       - retained_mem
+  drivers.retained_mem.api.xmc4xxx:
+    platform_allow: xmc48_relax_ecat_kit
+    tags:
+      - drivers
+      - retained_mem
   drivers.retained_mem.api.buram:
     platform_allow:
       - kg100s_rb4332a

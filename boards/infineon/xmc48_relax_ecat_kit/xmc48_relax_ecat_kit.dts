@@ -322,3 +322,7 @@ zephyr_udc0: &usb0 {
 &crc {
 	status = "okay";
 };
+
+&retention_memory {
+	status = "okay";
+};

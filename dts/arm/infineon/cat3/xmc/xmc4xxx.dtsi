@@ -27,6 +27,11 @@
 		#clock-cells = <0>;
 	};
 
+	retention_memory: retention-memory {
+		compatible = "infineon,xmc4xxx-retention-memory";
+		status = "disabled";
+	};
+
 	soc {
 		adc0: adc@40004400 {
 			compatible = "infineon,xmc4xxx-adc";
