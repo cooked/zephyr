@@ -6,6 +6,9 @@ description: |
   Synopsys DesignWare OTG core with an integrated transceiver, present on the
   XMC4500/XMC4700/XMC4800 SoC family.
 
+  In host mode, the optional pinctrl properties can be used for the DRIVEVBUS
+  output, which switches an external supply of the bus.
+
 compatible: "infineon,xmc4xxx-usb"
 
-include: ["snps,dwc2.yaml"]
+include: ["snps,dwc2.yaml", "pinctrl-device.yaml"]

@@ -540,8 +540,10 @@ static int dwc2_core_soft_reset(const struct device *dev)
 	return 0;
 }
 
-static int dwc2_set_fifo_sizes(struct usb_dwc2_reg *const base)
+static int dwc2_set_fifo_sizes(const struct device *dev)
 {
+	const struct uhc_dwc2_config *const config = dev->config;
+	struct usb_dwc2_reg *const base = uhc_dwc2_get_base(dev);
 	const uint32_t ghwcfg2 = sys_read32((mem_addr_t)&base->ghwcfg2);
 	const uint32_t ghwcfg3 = sys_read32((mem_addr_t)&base->ghwcfg3);
 	const uint32_t hprt = sys_read32((mem_addr_t)&base->hprt);
@@ -554,7 +556,10 @@ static int dwc2_set_fifo_sizes(struct usb_dwc2_reg *const base)
 	const uint32_t largest = (high_speed ? EPSIZE_BULK_HS : EPSIZE_BULK_FS) / 4;
 	const uint32_t nptx_largest = largest;
 	const uint32_t ptx_largest = largest;
-	const uint32_t dfifodepth = FIELD_GET(USB_DWC2_GHWCFG3_DFIFODEPTH_MASK, ghwcfg3);
+	const uint32_t dfifodepth =
+		(config->quirks != NULL && config->quirks->dfifodepth != 0U)
+			? config->quirks->dfifodepth
+			: FIELD_GET(USB_DWC2_GHWCFG3_DFIFODEPTH_MASK, ghwcfg3);
 	const uint32_t numhstchnl = FIELD_GET(USB_DWC2_GHWCFG2_NUMHSTCHNL_MASK, ghwcfg2);
 	uint32_t fifo_available = dfifodepth - (numhstchnl + 1);
 	const uint16_t fifo_nptxfdep = 2 * nptx_largest;
@@ -666,7 +671,7 @@ static int port_reset(const struct device *dev)
 	uhc_lock_internal(dev, K_FOREVER);
 
 	/* FIFO */
-	ret = dwc2_set_fifo_sizes(base);
+	ret = dwc2_set_fifo_sizes(dev);
 	if (ret != 0) {
 		LOG_ERR("Unable to set FIFO sizes");
 		return ret;

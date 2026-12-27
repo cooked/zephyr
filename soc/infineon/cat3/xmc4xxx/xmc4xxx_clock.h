@@ -46,4 +46,15 @@ int xmc4xxx_usb_clock_get(void);
 /** @brief Release a reference to the 48 MHz clock. */
 void xmc4xxx_usb_clock_put(void);
 
+/**
+ * @brief Supply the USB controller and its PHY with clock and power.
+ *
+ * @retval 0 on success
+ * @retval -EBUSY if the clock is not available, see xmc4xxx_usb_clock_get()
+ */
+int xmc4xxx_usb_enable(void);
+
+/** @brief Reset the USB controller and switch off its clock and PHY. */
+void xmc4xxx_usb_disable(void);
+
 #endif /* ZEPHYR_SOC_INFINEON_CAT3_XMC4XXX_CLOCK_H_ */

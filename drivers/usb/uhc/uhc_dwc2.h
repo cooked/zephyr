@@ -39,6 +39,8 @@ struct uhc_dwc2_vendor_quirks {
 	int (*is_phy_clk_off)(const struct device *dev);
 	/* Called to translate a physical address into the bus/DMA address expected by HCDMA */
 	void (*dma_addr_xlate)(const struct device *dev, mem_addr_t *const dma_addr);
+	/* Depth of the FIFO RAM in words, if the value in GHWCFG3 is wrong */
+	uint16_t dfifodepth;
 };
 
 /* Driver configuration per instance */
@@ -74,6 +76,10 @@ struct uhc_dwc2_config {
 
 #if DT_HAS_COMPAT_STATUS_OKAY(espressif_esp32_usb_otg_hs)
 #include "uhc_dwc2_esp32_usb_otg_hs.h"
+#endif
+
+#if DT_HAS_COMPAT_STATUS_OKAY(infineon_xmc4xxx_usb)
+#include "uhc_dwc2_xmc4xxx_usb.h"
 #endif
 
 #if DT_HAS_COMPAT_STATUS_OKAY(nordic_nrf_usbhs_nrf54l)

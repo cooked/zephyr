@@ -134,3 +134,55 @@ void xmc4xxx_usb_clock_put(void)
 		}
 	}
 }
+
+int xmc4xxx_usb_enable(void)
+{
+	int ret;
+
+	ret = xmc4xxx_usb_clock_get();
+	if (ret < 0) {
+		return ret;
+	}
+
+	SCU_CLK->CLKSET = SCU_CLK_CLKSET_USBCEN_Msk;
+
+	XMC_SCU_RESET_DeassertPeripheralReset(XMC_SCU_PERIPHERAL_RESET_USB0);
+#if defined(CLOCK_GATING_SUPPORTED)
+	XMC_SCU_CLOCK_UngatePeripheralClock(XMC_SCU_PERIPHERAL_CLOCK_USB0);
+#endif
+	/*
+	 * Reference Manual, 17.18 Initialization and System Dependencies:
+	 * "Remove the USB PHY from power-down by writing a 1 to the USBOTGEN
+	 *  and USBPHYPDQ bits in SCU_PWRSET register."
+	 */
+	SCU_POWER->PWRSET = SCU_POWER_PWRSET_USBOTGEN_Msk | SCU_POWER_PWRSET_USBPHYPDQ_Msk;
+
+	/*
+	 * Reference Manual, 11.3.2 System States / Sleep State:
+	 * "The state is entered via WFI or WFE instruction of the CPU. In this
+	 *  state the clock to the CPU is stopped. The source of the system
+	 *  clock may be altered. Peripherals clocks are gated according to the
+	 *  SLEEPCR register."
+	 *
+	 * SLEEPCR.USBCR resets to 0 (disabled), so every idle entry gates the
+	 * USB clock and every wake-up restores it, corrupting USB traffic.
+	 * Keep the USB clock enabled through Sleep state.
+	 */
+	SCU_CLK->SLEEPCR |= SCU_CLK_SLEEPCR_USBCR_Msk;
+
+	return 0;
+}
+
+void xmc4xxx_usb_disable(void)
+{
+	SCU_CLK->SLEEPCR &= ~SCU_CLK_SLEEPCR_USBCR_Msk;
+
+	XMC_SCU_RESET_AssertPeripheralReset(XMC_SCU_PERIPHERAL_RESET_USB0);
+#if defined(CLOCK_GATING_SUPPORTED)
+	XMC_SCU_CLOCK_GatePeripheralClock(XMC_SCU_PERIPHERAL_CLOCK_USB0);
+#endif
+	SCU_POWER->PWRCLR = SCU_POWER_PWRCLR_USBOTGEN_Msk | SCU_POWER_PWRCLR_USBPHYPDQ_Msk;
+
+	SCU_CLK->CLKCLR = SCU_CLK_CLKCLR_USBCDI_Msk;
+	xmc4xxx_usb_clock_put();
+}
