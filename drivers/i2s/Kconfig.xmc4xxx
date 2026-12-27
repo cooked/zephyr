@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config I2S_XMC4XXX
+	bool "Infineon XMC4xxx I2S driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_I2S_ENABLED
+	select PINCTRL
+	help
+	  Enable the I2S driver for the USIC channels of the Infineon XMC4xxx
+	  series.
+
+if I2S_XMC4XXX
+
+config I2S_XMC4XXX_RX_BLOCK_COUNT
+	int "RX queue length"
+	default 4
+	range 1 64
+	help
+	  Number of received blocks that can wait for being read.
+
+config I2S_XMC4XXX_TX_BLOCK_COUNT
+	int "TX queue length"
+	default 4
+	range 1 64
+	help
+	  Number of written blocks that can wait for their transmission.
+
+endif # I2S_XMC4XXX

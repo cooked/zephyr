@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx I2S controller
+
+description: |
+  I2S with a USIC channel of the Infineon XMC4xxx series.
+
+  The transmitter and the receiver share the bit clock and the word select
+  signal. A stream that is configured as clock target therefore uses the clocks
+  of the other stream if that one is the clock controller, and the clocks of the
+  input pins otherwise. The clocks of a controller only run while a stream that
+  is configured as controller is active.
+
+  The USIC function that has to be selected for a signal is
+
+  - DOUT0 (spi_mosi_* pinctrl nodes) for the data output,
+  - SCLKOUT (spi_sclk_* pinctrl nodes) for the bit clock output,
+  - SELO0 (i2s_ws_* pinctrl nodes) for the word select output,
+  - MCLKOUT (i2s_mclk_* pinctrl nodes) for the master clock output.
+
+  Example for a controller with a codec that needs a master clock:
+
+    &usic1ch1 {
+      compatible = "infineon,xmc4xxx-i2s";
+      pinctrl-0 = <&spi_mosi_p0_1_u1c1 &spi_sclk_p0_10_u1c1
+                   &i2s_ws_p0_9_u1c1 &i2s_mclk_p4_1_u1c1>;
+      pinctrl-names = "default";
+      din-src = "DX0D";
+      mclk-fs = <256>;
+      interrupts = <90 1>;
+      fifo-start-offset = <0>;
+      #address-cells = <1>;
+      #size-cells = <0>;
+      status = "okay";
+    };
+
+compatible: "infineon,xmc4xxx-i2s"
+
+include: [i2s-controller.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+    description: |
+      Interrupt of the USIC that is used by the channel. It must not be used by
+      another node. The available interrupts are:
+      USIC0 = [84, 89]
+      USIC1 = [90, 95]
+      USIC2 = [96, 101]
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  din-src:
+    type: string
+    enum:
+      - "DX0A"
+      - "DX0B"
+      - "DX0C"
+      - "DX0D"
+      - "DX0E"
+      - "DX0F"
+    description: |
+      Input of the USIC channel that is connected to the data input pin. Refer
+      to the reference manual for the available pins. Required for receiving,
+      except in loopback mode.
+
+  sck-src:
+    type: string
+    enum:
+      - "DX1A"
+      - "DX1B"
+      - "DX1C"
+      - "DX1D"
+      - "DX1E"
+      - "DX1F"
+    description: |
+      Input of the USIC channel that is connected to the bit clock pin.
+      Required if the clocks are supplied by another device.
+
+  ws-src:
+    type: string
+    enum:
+      - "DX2A"
+      - "DX2B"
+      - "DX2C"
+      - "DX2D"
+      - "DX2E"
+      - "DX2F"
+    description: |
+      Input of the USIC channel that is connected to the word select pin.
+      Required if the clocks are supplied by another device.
+
+  mclk-fs:
+    type: int
+    description: |
+      Frequency of the master clock output, as multiple of the sampling rate.
+      It has to be a multiple of four times the word size, so 256 can be used
+      with words of 8, 16 and 32 bits. If it is not set, the bit clock is
+      more accurate, as it does not depend on the master clock.
+
+  fifo-start-offset:
+    type: int
+    required: true
+    description: |
+      First entry that is used in the FIFO buffer. The buffer has 64 entries,
+      which are shared by both channels of a USIC. The value has to be a
+      multiple of fifo-size.
+
+  fifo-size:
+    type: int
+    default: 16
+    enum:
+      - 16
+      - 32
+    description: |
+      Entries of the FIFO buffer that are used for each direction. A sample
+      needs one entry, or two if it has more than 16 bits. With 32 entries,
+      which is the whole buffer, there are fewer interrupts, and they can be
+      served later. This is advisable for sampling rates of 96 kHz and more.

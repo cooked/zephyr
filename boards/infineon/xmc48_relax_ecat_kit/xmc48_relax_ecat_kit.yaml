@@ -13,6 +13,7 @@ supported:
   - dma
   - gpio
   - i2c
+  - i2s
   - ptp_clock
   - spi
   - uart

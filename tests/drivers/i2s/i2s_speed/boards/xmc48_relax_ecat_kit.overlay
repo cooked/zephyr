@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		i2s-rxtx0 = &usic2ch0;
+	};
+};
+
+/* Pins D10 (word select), D11 (data) and D13 (bit clock) of the Arduino header */
+&usic2ch0 {
+	compatible = "infineon,xmc4xxx-i2s";
+	pinctrl-0 = <&spi_mosi_p3_8_u2c0 &spi_sclk_p3_9_u2c0 &i2s_ws_p3_10_u2c0>;
+	pinctrl-names = "default";
+	din-src = "DX0C";
+	interrupts = <96 1>;
+	fifo-start-offset = <0>;
+	/delete-property/ miso-src;
+	/delete-property/ interrupt-names;
+};
+
+&i2s_ws_p3_10_u2c0 {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
