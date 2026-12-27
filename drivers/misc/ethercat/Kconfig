@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config ESC_XMC4XXX
+	bool "Infineon XMC4xxx EtherCAT SubDevice controller driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_ECAT_ENABLED
+	select CRC
+	select GPIO
+	select PINCTRL
+	help
+	  Enable the driver for the EtherCAT SubDevice controller of the
+	  Infineon XMC4800 series. It does not contain an EtherCAT stack.
+
+if ESC_XMC4XXX
+
+config ESC_XMC4XXX_INIT_PRIORITY
+	int "Init priority"
+	default KERNEL_INIT_PRIORITY_DEVICE
+	help
+	  Initialization priority of the EtherCAT controller. It has to be
+	  higher than the one of the GPIO driver.
+
+config ESC_XMC4XXX_EEPROM_STORE
+	bool "Save the content of the emulated EEPROM in flash"
+	default y
+	depends on $(dt_compat_any_has_prop,$(DT_COMPAT_INFINEON_XMC4XXX_ECAT),eeprom-partition)
+	select FLASH
+	select FLASH_MAP
+	help
+	  Keep the content of the EEPROM in the partition that is given by the
+	  eeprom-partition property. The CPU is stalled for some milliseconds
+	  while the content is written. Erasing the partition takes seconds
+	  and is done when the controller is started, if possible.
+
+config ESC_XMC4XXX_EEPROM_SAVE_DELAY
+	int "Delay in ms from the last change of the EEPROM until it is saved"
+	default 1000
+	depends on ESC_XMC4XXX_EEPROM_STORE
+	help
+	  A MainDevice writes the EEPROM word by word. The delay collects these
+	  changes, so that they are saved together.
+
+module = ESC_XMC4XXX
+module-str = esc_xmc4xxx
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # ESC_XMC4XXX

@@ -1,0 +1,261 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&flash0 {
+	partitions {
+		/* two sectors of 256 KB */
+		ecat_eeprom_partition: partition@100000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x100000 0x80000>;
+			label = "ecat-eeprom";
+		};
+	};
+};
+
+&ecat {
+	pinctrl-0 = <&ecat_p0_12_mdio
+		     &ecat_p3_3_mclk
+		     &ecat_p6_0_clk25
+		     &ecat_p0_8_led_run
+		     &ecat_p0_7_led_err
+		     &ecat_p1_15_p0_link
+		     &ecat_p6_3_p0_led_link_act
+		     &ecat_p5_0_p0_rxd0
+		     &ecat_p5_1_p0_rxd1
+		     &ecat_p5_2_p0_rxd2
+		     &ecat_p5_7_p0_rxd3
+		     &ecat_p5_6_p0_rx_dv
+		     &ecat_p5_4_p0_rx_clk
+		     &ecat_p2_6_p0_rx_err
+		     &ecat_p6_2_p0_txd0
+		     &ecat_p6_4_p0_txd1
+		     &ecat_p6_5_p0_txd2
+		     &ecat_p6_6_p0_txd3
+		     &ecat_p6_1_p0_tx_ena
+		     &ecat_p5_5_p0_tx_clk
+		     &ecat_p3_4_p1_link
+		     &ecat_p3_12_p1_led_link_act
+		     &ecat_p0_11_p1_rxd0
+		     &ecat_p0_6_p1_rxd1
+		     &ecat_p0_5_p1_rxd2
+		     &ecat_p0_4_p1_rxd3
+		     &ecat_p0_9_p1_rx_dv
+		     &ecat_p0_1_p1_rx_clk
+		     &ecat_p15_2_p1_rx_err
+		     &ecat_p3_1_p1_txd0
+		     &ecat_p3_2_p1_txd1
+		     &ecat_p0_2_p1_txd2
+		     &ecat_p0_3_p1_txd3
+		     &ecat_p3_0_p1_tx_ena
+		     &ecat_p0_10_p1_tx_clk>;
+	pinctrl-names = "default";
+	mdio-src = "A";
+	phy-reset-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+	eeprom-partition = <&ecat_eeprom_partition>;
+	status = "okay";
+
+	port-0 {
+		input-src = "B";
+	};
+
+	port-1 {
+		input-src = "A";
+		rx-err-src = "B";
+	};
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&ecat_p0_12_mdio {
+	drive-strength = "strong-medium-edge";
+};
+
+&ecat_p3_3_mclk {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p6_0_clk25 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_8_led_run {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_7_led_err {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p1_15_p0_link {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p6_3_p0_led_link_act {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p5_0_p0_rxd0 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p5_1_p0_rxd1 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p5_2_p0_rxd2 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p5_7_p0_rxd3 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p5_6_p0_rx_dv {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p5_4_p0_rx_clk {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p2_6_p0_rx_err {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p6_2_p0_txd0 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p6_4_p0_txd1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p6_5_p0_txd2 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p6_6_p0_txd3 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p6_1_p0_tx_ena {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p5_5_p0_tx_clk {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p3_4_p1_link {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p3_12_p1_led_link_act {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_11_p1_rxd0 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p0_6_p1_rxd1 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p0_5_p1_rxd2 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p0_4_p1_rxd3 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p0_9_p1_rx_dv {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p0_1_p1_rx_clk {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p15_2_p1_rx_err {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&ecat_p3_1_p1_txd0 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p3_2_p1_txd1 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_2_p1_txd2 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_3_p1_txd3 {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p3_0_p1_tx_ena {
+	drive-strength = "strong-medium-edge";
+	drive-push-pull;
+	hwctrl = "disabled";
+};
+
+&ecat_p0_10_p1_tx_clk {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};

@@ -10,7 +10,12 @@ The XMC EtherCAT PHY Board plugs into the headers X1 and X2 of the XMC4800 Relax
 Kit. It provides two 100BASE-TX PHYs for the EtherCAT IN and OUT ports, the
 EtherCAT RUN and ERR LEDs, and eight user LEDs.
 
-The shield definition currently supports the user LEDs.
+The shield definition supports the user LEDs and the EtherCAT controller of the
+XMC4800 with both PHYs. The driver
+(:dtcompatible:`infineon,xmc4xxx-ecat`) gives access to the controller and emulates
+its EEPROM, but does not contain an EtherCAT stack. The content of the EEPROM is
+kept in the ``ecat-eeprom`` partition, 512 KB from offset 0x100000 of the
+internal flash.
 
 +------+--------+
 | LED  | Pin    |

@@ -6,6 +6,7 @@
 #include <mem.h>
 #include <infineon/cat3/xmc/xmc4xxx.dtsi>
 #include <infineon/cat3/xmc/xmc4700_F144x2048.dtsi>
+#include <infineon/cat3/xmc/xmc4800_ecat.dtsi>
 
 &pinctrl {
 	gpio7: gpio@48028700 {

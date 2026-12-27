@@ -5,3 +5,4 @@
 
 /* The XMC4800 LQFP144 is pin compatible with the XMC4700 LQFP144. */
 #include <infineon/cat3/xmc/xmc4700_F144x2048.dtsi>
+#include <infineon/cat3/xmc/xmc4800_ecat.dtsi>

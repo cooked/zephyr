@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx EtherCAT SubDevice controller
+
+description: |
+  EtherCAT SubDevice controller (ESC) of the Infineon XMC4800 series with two
+  MII ports.
+
+  The controller needs the USB PLL at 200 MHz. It therefore cannot be used
+  together with the USB or SDMMC controller unless the system PLL can supply
+  these with 48 MHz.
+
+  Each input signal can be taken from one of up to four pins, A to D. Refer to
+  the ECAT interconnects in the reference manual or to the pinout in the data
+  sheet for the pins.
+
+  Example:
+
+    &ecat {
+      pinctrl-0 = <&ecat_p0_12_mdio &ecat_p3_3_mclk ...>;
+      pinctrl-names = "default";
+      mdio-src = "A";
+      phy-reset-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+      status = "okay";
+
+      port-0 {
+        input-src = "B";
+      };
+
+      port-1 {
+        input-src = "A";
+        rx-err-src = "B";
+      };
+    };
+
+compatible: "infineon,xmc4xxx-ecat"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  mdio-src:
+    type: string
+    required: true
+    enum: ["A", "B", "C", "D"]
+    description: Input of the MDIO signal.
+
+  phy-reset-gpios:
+    type: phandle-array
+    description: |
+      Reset of the PHYs. They are released from reset once the controller has
+      been configured.
+
+  phy-reset-time-us:
+    type: int
+    default: 10000
+    description: Time for which the PHYs are kept in reset with a running clock.
+
+  phy-startup-time-us:
+    type: int
+    default: 10000
+    description: Time from the release of the reset until the PHYs can be accessed.
+
+  phy-address-offset:
+    type: int
+    default: 0
+    description: |
+      Address of the PHY at port 0 on the management interface, 0 to 31. The
+      PHY at port 1 has to use the next address.
+
+  reset-request:
+    type: boolean
+    description: Allow the MainDevice to reset the microcontroller.
+
+  eeprom-size:
+    type: int
+    default: 2048
+    description: Size of the emulated EEPROM in bytes, a multiple of 4.
+
+  eeprom-partition:
+    type: phandle
+    description: |
+      Flash partition that keeps the content of the emulated EEPROM. Its size
+      has to be a multiple of twice the largest erase sector it contains.
+
+child-binding:
+  description: MII port. The nodes have to be called port-0 and port-1.
+
+  properties:
+    input-src:
+      type: string
+      required: true
+      enum: ["A", "B", "C", "D"]
+      description: Input of all signals of the port that have no property of their own.
+
+    tx-shift-ns:
+      type: int
+      default: 0
+      enum: [0, 10, 20, 30]
+      description: Delay of the transmit signals.
+
+    rxd0-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RXD0 signal, if it differs from input-src.
+
+    rxd1-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RXD1 signal, if it differs from input-src.
+
+    rxd2-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RXD2 signal, if it differs from input-src.
+
+    rxd3-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RXD3 signal, if it differs from input-src.
+
+    rx-err-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RX_ERR signal, if it differs from input-src.
+
+    rx-dv-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RX_DV signal, if it differs from input-src.
+
+    rx-clk-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the RX_CLK signal, if it differs from input-src.
+
+    link-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the LINK signal, if it differs from input-src.
+
+    tx-clk-src:
+      type: string
+      enum: ["A", "B", "C", "D"]
+      description: Input of the TX_CLK signal, if it differs from input-src.

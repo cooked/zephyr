@@ -4,3 +4,147 @@
  */
 
 #include <infineon/cat3/xmc/xmc4700_F144x2048-pinctrl.dtsi>
+
+/* EtherCAT pins, see the interconnects of the ECAT module for the input sources */
+&pinctrl {
+	/omit-if-no-ref/ ecat_p0_12_mdio: ecat_p0_12_mdio {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 12, 0)>;
+		hwctrl = "periph1";	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p3_3_mclk: ecat_p3_3_mclk {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 3, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p6_0_clk25: ecat_p6_0_clk25 {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 0, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_8_led_run: ecat_p0_8_led_run {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 8, 3)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_7_led_err: ecat_p0_7_led_err {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 7, 3)>;
+	};
+
+	/omit-if-no-ref/ ecat_p1_15_p0_link: ecat_p1_15_p0_link {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 15, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p6_3_p0_led_link_act: ecat_p6_3_p0_led_link_act {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 3, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p5_0_p0_rxd0: ecat_p5_0_p0_rxd0 {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 0, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p5_1_p0_rxd1: ecat_p5_1_p0_rxd1 {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 1, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p5_2_p0_rxd2: ecat_p5_2_p0_rxd2 {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 2, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p5_7_p0_rxd3: ecat_p5_7_p0_rxd3 {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 7, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p5_6_p0_rx_dv: ecat_p5_6_p0_rx_dv {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 6, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p5_4_p0_rx_clk: ecat_p5_4_p0_rx_clk {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 4, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p2_6_p0_rx_err: ecat_p2_6_p0_rx_err {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 6, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p6_2_p0_txd0: ecat_p6_2_p0_txd0 {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 2, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p6_4_p0_txd1: ecat_p6_4_p0_txd1 {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 4, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p6_5_p0_txd2: ecat_p6_5_p0_txd2 {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 5, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p6_6_p0_txd3: ecat_p6_6_p0_txd3 {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 6, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p6_1_p0_tx_ena: ecat_p6_1_p0_tx_ena {
+		pinmux = <XMC4XXX_PINMUX_SET(6, 1, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p5_5_p0_tx_clk: ecat_p5_5_p0_tx_clk {
+		pinmux = <XMC4XXX_PINMUX_SET(5, 5, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p3_4_p1_link: ecat_p3_4_p1_link {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 4, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p3_12_p1_led_link_act: ecat_p3_12_p1_led_link_act {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 12, 1)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_11_p1_rxd0: ecat_p0_11_p1_rxd0 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 11, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p0_6_p1_rxd1: ecat_p0_6_p1_rxd1 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 6, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p0_5_p1_rxd2: ecat_p0_5_p1_rxd2 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 5, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p0_4_p1_rxd3: ecat_p0_4_p1_rxd3 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 4, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p0_9_p1_rx_dv: ecat_p0_9_p1_rx_dv {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 9, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p0_1_p1_rx_clk: ecat_p0_1_p1_rx_clk {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 1, 0)>;	/* input A */
+	};
+
+	/omit-if-no-ref/ ecat_p15_2_p1_rx_err: ecat_p15_2_p1_rx_err {
+		pinmux = <XMC4XXX_PINMUX_SET(15, 2, 0)>;	/* input B */
+	};
+
+	/omit-if-no-ref/ ecat_p3_1_p1_txd0: ecat_p3_1_p1_txd0 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 1, 3)>;
+	};
+
+	/omit-if-no-ref/ ecat_p3_2_p1_txd1: ecat_p3_2_p1_txd1 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 2, 3)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_2_p1_txd2: ecat_p0_2_p1_txd2 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 2, 1)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_3_p1_txd3: ecat_p0_3_p1_txd3 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 3, 1)>;
+	};
+
+	/omit-if-no-ref/ ecat_p3_0_p1_tx_ena: ecat_p3_0_p1_tx_ena {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 0, 4)>;
+	};
+
+	/omit-if-no-ref/ ecat_p0_10_p1_tx_clk: ecat_p0_10_p1_tx_clk {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 10, 0)>;	/* input A */
+	};
+};

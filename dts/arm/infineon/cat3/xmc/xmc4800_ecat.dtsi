@@ -1,0 +1,17 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* EtherCAT controller, which is only available in the XMC4800 series */
+
+/ {
+	soc {
+		ecat: ethercat@54010000 {
+			compatible = "infineon,xmc4xxx-ecat";
+			reg = <0x54010000 0x4000>;
+			interrupts = <109 1>;
+			status = "disabled";
+		};
+	};
+};
