@@ -153,3 +153,38 @@
 	drive-strength = "strong-soft-edge";
 	hwctrl = "disabled";
 };
+
+&sdmmc_p3_6_clk {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+};
+
+&sdmmc_p3_5_cmd {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	bias-pull-up;
+};
+
+&sdmmc_p4_0_data0 {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	bias-pull-up;
+};
+
+&sdmmc_p1_6_data1 {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	bias-pull-up;
+};
+
+&sdmmc_p1_7_data2 {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	bias-pull-up;
+};
+
+&sdmmc_p4_1_data3 {
+	drive-strength = "strong-soft-edge";
+	drive-push-pull;
+	bias-pull-up;
+};

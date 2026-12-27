@@ -30,6 +30,7 @@
 		pwm-led0 = &pwm_led1;
 		watchdog0 = &wdt0;
 		rtc = &rtc;
+		sdhc0 = &sdmmc;
 	};
 
 	leds {
@@ -297,4 +298,18 @@
 
 zephyr_udc0: &usb0 {
 	status = "okay";
+};
+
+&sdmmc {
+	pinctrl-0 = <&sdmmc_p3_6_clk &sdmmc_p3_5_cmd &sdmmc_p4_0_data0
+		     &sdmmc_p1_6_data1 &sdmmc_p1_7_data2 &sdmmc_p4_1_data3>;
+	pinctrl-names = "default";
+	bus-width = <4>;
+	status = "okay";
+
+	disk {
+		compatible = "zephyr,sdmmc-disk";
+		disk-name = "SD";
+		status = "okay";
+	};
 };

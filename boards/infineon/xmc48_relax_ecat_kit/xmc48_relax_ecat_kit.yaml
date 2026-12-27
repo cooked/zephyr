@@ -19,6 +19,7 @@ supported:
   - arduino_spi
   - arduino_serial
   - usbd
+  - sdhc
   - watchdog
   - netif:eth
   - rtc
