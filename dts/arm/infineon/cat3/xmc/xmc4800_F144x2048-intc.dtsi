@@ -1,0 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* XMC4800 and XMC4700 share reference manuals for ERU */
+#include <infineon/cat3/xmc/xmc4700_F144x2048-intc.dtsi>
