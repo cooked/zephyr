@@ -87,6 +87,7 @@
 		zephyr,flash-controller = &flash_controller;
 		zephyr,code-partition = &code_partition;
 		zephyr,canbus = &can_node1;
+		zephyr,crc = &crc;
 	};
 };
 
@@ -312,4 +313,12 @@ zephyr_udc0: &usb0 {
 		disk-name = "SD";
 		status = "okay";
 	};
+};
+
+&dac {
+	status = "okay";
+};
+
+&crc {
+	status = "okay";
 };

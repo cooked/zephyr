@@ -8,6 +8,8 @@ toolchain:
 supported:
   - adc
   - can
+  - crc
+  - dac
   - dma
   - gpio
   - i2c
