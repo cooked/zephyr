@@ -9,27 +9,20 @@
 
 #include <zephyr/sys/sys_io.h>
 #include <xmc_scu.h>
+#include <xmc4xxx_clock.h>
 #include <usb_dwc2_hw.h>
-
-/*
- * USB PLL divider settings for a 12 MHz OSC_HP, giving fUSBPLLVCO = 384 MHz
- * and fUSBPLL = 192 MHz.
- */
-#define XMC4XXX_USB_PLL_PDIV 2U
-#define XMC4XXX_USB_PLL_NDIV 64U
-
-/* fUSBPLL (192 MHz) / 4 = fUSB (48 MHz) */
-#define XMC4XXX_USB_CLK_DIV 4U
 
 static inline int xmc4xxx_usb_clock_enable(const struct device *dev)
 {
+	int ret;
+
 	ARG_UNUSED(dev);
 
-	XMC_SCU_CLOCK_EnableUsbPll();
-	XMC_SCU_CLOCK_StartUsbPll(XMC4XXX_USB_PLL_PDIV, XMC4XXX_USB_PLL_NDIV);
+	ret = xmc4xxx_usb_clock_get();
+	if (ret < 0) {
+		return ret;
+	}
 
-	XMC_SCU_CLOCK_SetUsbClockSource(XMC_SCU_CLOCK_USBCLKSRC_USBPLL);
-	XMC_SCU_CLOCK_SetUsbClockDivider(XMC4XXX_USB_CLK_DIV);
 	SCU_CLK->CLKSET = SCU_CLK_CLKSET_USBCEN_Msk;
 
 	XMC_SCU_RESET_DeassertPeripheralReset(XMC_SCU_PERIPHERAL_RESET_USB0);
@@ -72,7 +65,7 @@ static inline int xmc4xxx_usb_clock_disable(const struct device *dev)
 	SCU_POWER->PWRCLR = SCU_POWER_PWRCLR_USBOTGEN_Msk | SCU_POWER_PWRCLR_USBPHYPDQ_Msk;
 
 	SCU_CLK->CLKCLR = SCU_CLK_CLKCLR_USBCDI_Msk;
-	XMC_SCU_CLOCK_DisableUsbPll();
+	xmc4xxx_usb_clock_put();
 
 	return 0;
 }

@@ -3,7 +3,7 @@
 # Copyright (c) 2020 Linumiz
 # Author: Parthiban Nallathambi <parthiban@linumiz.com>
 
-zephyr_sources(soc.c)
+zephyr_sources(soc.c xmc4xxx_clock.c)
 zephyr_include_directories(.)
 zephyr_linker_sources(NOINIT noinit.ld)
 
