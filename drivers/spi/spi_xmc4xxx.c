@@ -33,6 +33,9 @@ LOG_MODULE_REGISTER(spi_xmc4xxx);
 #define SPI_XMC4XXX_PERIPHERAL 1
 #endif
 
+/* Most frames in one block of the DMA */
+#define DMA_MAX_BLOCK_LEN 4095
+
 /* The property is not in the device tree */
 #define NOT_SET UINT8_MAX
 
@@ -97,6 +100,7 @@ struct spi_xmc4xxx_data {
 	uint8_t dma_completion_flags;
 	uint8_t service_request_tx;
 	uint8_t service_request_rx;
+	uint8_t rx_dummy_data;
 #endif
 };
 
@@ -681,42 +685,42 @@ static int spi_xmc4xxx_transceive_dma(const struct device *dev, const struct spi
 
 	while (spi_context_tx_on(ctx) || spi_context_rx_on(ctx)) {
 		int dma_len;
-		uint8_t dma_completion_flags = SPI_XMC4XXX_DMA_TX_DONE_FLAG;
 
 		/* make sure the tx is not transmitting */
 		while (XMC_USIC_CH_GetTransmitBufferStatus(config->spi) ==
 			XMC_USIC_CH_TBUF_STATUS_BUSY) {
 		};
 
-		dma_len = spi_context_max_continuous_chunk(&data->ctx);
+		dma_len = MIN(spi_context_max_continuous_chunk(&data->ctx), DMA_MAX_BLOCK_LEN);
 
+		spi_xmc4xxx_flush_rx(config->spi);
+
+		/*
+		 * Receive also without a buffer. The end of the TX DMA is before the end of the
+		 * last frame, only the RX DMA shows that the frame is complete.
+		 */
 		if (ctx->rx_buf) {
-
-			spi_xmc4xxx_flush_rx(config->spi);
-
 			dma_rx->blk_cfg.dest_address = (uint32_t)ctx->rx_buf;
 			dma_rx->blk_cfg.dest_addr_adj = DMA_ADDR_ADJ_INCREMENT;
-			dma_rx->blk_cfg.block_size = dma_len;
-			dma_rx->blk_cfg.source_addr_adj = DMA_ADDR_ADJ_NO_CHANGE;
-
-			ret = dma_config(dma_rx->dev_dma, dma_rx->dma_channel, &dma_rx->dma_cfg);
-			if (ret < 0) {
-				break;
-			}
-
-			XMC_SPI_CH_EnableEvent(config->spi, XMC_SPI_CH_EVENT_STANDARD_RECEIVE |
-							    XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE);
-			dma_completion_flags |= SPI_XMC4XXX_DMA_RX_DONE_FLAG;
-
-			ret = dma_start(dma_rx->dev_dma, dma_rx->dma_channel);
-			if (ret < 0) {
-				break;
-			}
-
 		} else {
-			XMC_SPI_CH_DisableEvent(config->spi,
-						XMC_SPI_CH_EVENT_STANDARD_RECEIVE |
-						XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE);
+			dma_rx->blk_cfg.dest_address = (uint32_t)&data->rx_dummy_data;
+			dma_rx->blk_cfg.dest_addr_adj = DMA_ADDR_ADJ_NO_CHANGE;
+		}
+
+		dma_rx->blk_cfg.block_size = dma_len;
+		dma_rx->blk_cfg.source_addr_adj = DMA_ADDR_ADJ_NO_CHANGE;
+
+		ret = dma_config(dma_rx->dev_dma, dma_rx->dma_channel, &dma_rx->dma_cfg);
+		if (ret < 0) {
+			break;
+		}
+
+		XMC_SPI_CH_EnableEvent(config->spi, XMC_SPI_CH_EVENT_STANDARD_RECEIVE |
+							    XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE);
+
+		ret = dma_start(dma_rx->dev_dma, dma_rx->dma_channel);
+		if (ret < 0) {
+			break;
 		}
 
 		if (ctx->tx_buf) {
@@ -735,7 +739,8 @@ static int spi_xmc4xxx_transceive_dma(const struct device *dev, const struct spi
 		}
 
 		data->dma_status_flags = 0;
-		data->dma_completion_flags = dma_completion_flags;
+		data->dma_completion_flags =
+			SPI_XMC4XXX_DMA_TX_DONE_FLAG | SPI_XMC4XXX_DMA_RX_DONE_FLAG;
 
 		XMC_SPI_CH_EnableEvent(config->spi, XMC_SPI_CH_EVENT_RECEIVE_START);
 		XMC_USIC_CH_TriggerServiceRequest(config->spi, data->service_request_tx);
