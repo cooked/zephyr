@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2022 Schlumberger
+# SPDX-License-Identifier: Apache-2.0
+
+config MEMC_XMC4XXX_EBU
+	bool "Infineon XMC4xxx external bus unit"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_EBU_ENABLED
+	select PINCTRL
+	help
+	  Enable the external bus unit (EBU) of the Infineon XMC4xxx series.

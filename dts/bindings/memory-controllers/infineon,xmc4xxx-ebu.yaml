@@ -1,0 +1,207 @@
+# SPDX-FileCopyrightText: Copyright (c) 2022 Schlumberger
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx external bus unit
+
+description: |
+  External bus unit (EBU) of the Infineon XMC4xxx series. It connects memories
+  such as asynchronous SRAM, SDRAM, NOR and NAND flash, and other devices with a
+  parallel bus.
+
+  There are four regions. Each one has a chip select signal, its own settings
+  and two address ranges for the same device. Instructions can only be executed
+  from the first one.
+
+  Region 0: 0x60000000 - 0x63ffffff, alternate 0xa0000000 - 0xa3ffffff
+  Region 1: 0x64000000 - 0x67ffffff, alternate 0xa4000000 - 0xa7ffffff
+  Region 2: 0x68000000 - 0x6bffffff, alternate 0xa8000000 - 0xabffffff
+  Region 3: 0x6c000000 - 0x6fffffff, alternate 0xac000000 - 0xafffffff
+
+  The settings are register values, which are composed with the macros of
+  zephyr/dt-bindings/memory-controller/infineon-xmc4xxx-ebu.h. Refer to the
+  reference manual for the meaning of the fields.
+
+  Example for a SDRAM IS45S16400F at region 0:
+
+    #include <zephyr/dt-bindings/memory-controller/infineon-xmc4xxx-ebu.h>
+
+    &ebu {
+      pinctrl-0 = <&ebu_p0_2_ad0 &ebu_p0_3_ad1 ... >;
+      pinctrl-names = "default";
+      clock-config = <XMC4XXX_EBU_SET_CLC(0, 1, 0)>;
+      modes-config = <XMC4XXX_EBU_SET_MODCON(0, 0, 0, 3, 0, 0)>;
+      gpio-control-config = <XMC4XXX_EBU_SET_USERCON(0x1ff, 0)>;
+      sdram-control = <XMC4XXX_EBU_SET_SDRMCON(0, 0, 0, 0, 2, 1, 5, 1, 1, 1, 0, 0, 0)>;
+      sdram-operation-mode = <XMC4XXX_EBU_SET_SDRMOD(0, 0, 1, 0, 3, 0)>;
+      sdram-refresh-control = <XMC4XXX_EBU_SET_SDRMREF(7, 1, 255, 0, 1, 1, 1, 2)>;
+      status = "okay";
+
+      sdram@0 {
+        reg = <0>;
+        infineon,device-type = "sdram";
+        infineon,port-width = "16-bit";
+        infineon,region-enable;
+        infineon,alternate-region-enable;
+        infineon,bus-read-config =
+          <XMC4XXX_EBU_SET_BUSRCON(3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0)>;
+        infineon,bus-read-timing =
+          <XMC4XXX_EBU_SET_BUSRAP(15, 7, 4, 0, 0, 0, 15, 15, 15)>;
+        infineon,bus-write-config =
+          <XMC4XXX_EBU_SET_BUSWCON(3, 0, 0, 0, 0, 0, 1, 0, 0, 0)>;
+        infineon,bus-write-timing =
+          <XMC4XXX_EBU_SET_BUSWAP(15, 7, 4, 0, 0, 0, 15, 15, 15)>;
+      };
+    };
+
+  A separate node makes the memory available to the linker:
+
+    sdram1: sdram@60000000 {
+      compatible = "zephyr,memory-region", "mmio-sram";
+      device_type = "memory";
+      reg = <0x60000000 DT_SIZE_M(8)>;
+      zephyr,memory-region = "SDRAM1";
+    };
+
+compatible: "infineon,xmc4xxx-ebu"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  "#address-cells":
+    required: true
+    const: 1
+
+  "#size-cells":
+    required: true
+    const: 0
+
+  clock-config:
+    type: int
+    required: true
+    description: |
+      Clock source and divider (register CLC).
+      Use XMC4XXX_EBU_SET_CLC(sync, div2, ebudiv).
+
+  modes-config:
+    type: int
+    required: true
+    description: |
+      Arbitration of the bus and polarity of the address latch signal (register
+      MODCON). The arbitration mode is 3 if there is no other bus master.
+      Use XMC4XXX_EBU_SET_MODCON(sdtri, extlock, arbsync, arbmode, timeoutc,
+      ale).
+
+  gpio-control-config:
+    type: int
+    required: true
+    description: |
+      Signals that are not used, so that their pins are free (register USERCON).
+      Use XMC4XXX_EBU_SET_USERCON(addio, advio).
+
+  sdram-control:
+    type: int
+    description: |
+      Geometry and timing of the SDRAM (register SDRMCON). Required if there is
+      a SDRAM. Use XMC4XXX_EBU_SET_SDRMCON(sdcmsel, pwr_mode, clkdis, crce,
+      bankm, rowm, crc, crcd, awidth, crp, crsc, crfsh, cras).
+
+  sdram-operation-mode:
+    type: int
+    description: |
+      Mode register of the SDRAM (register SDRMOD). Required if there is a
+      SDRAM. Use XMC4XXX_EBU_SET_SDRMOD(xba, xopm, coldstart, opmode, caslat,
+      burstl).
+
+  sdram-refresh-control:
+    type: int
+    description: |
+      Refresh of the SDRAM (register SDRMREF). Required if there is a SDRAM.
+      Use XMC4XXX_EBU_SET_SDRMREF(res_dly, arfsh, selfrex_dly, erfshc,
+      autoselfr, selfrex, refreshr, refreshc).
+
+child-binding:
+  description: Region of the external bus
+
+  properties:
+    reg:
+      type: array
+      required: true
+      description: Number of the region and of its chip select signal, 0 to 3.
+
+    infineon,device-type:
+      type: string
+      required: true
+      description: Protocol of the device.
+      enum:
+        - "muxed-async"
+        - "muxed-burst"
+        - "nand-flash"
+        - "muxed-cellular-ram"
+        - "demuxed-async"
+        - "demuxed-burst"
+        - "demuxed-page"
+        - "demuxed-cellular-ram"
+        - "sdram"
+
+    infineon,port-width:
+      type: string
+      required: true
+      description: |
+        Width of the data bus. The twin mode is used for two devices with 16
+        bits that get the same address.
+      enum:
+        - "16-bit"
+        - "twin-16-bit"
+        - "32-bit"
+
+    infineon,region-enable:
+      type: boolean
+      description: Enable the address range at 0x60000000 + 0x4000000 * region.
+
+    infineon,alternate-region-enable:
+      type: boolean
+      description: Enable the address range at 0xa0000000 + 0x4000000 * region.
+
+    infineon,write-protect:
+      type: boolean
+      description: Reject write accesses to the region.
+
+    infineon,bus-read-config:
+      type: int
+      required: true
+      description: |
+        Options for reading (register BUSRCON), without the device type and the
+        port width. Use XMC4XXX_EBU_SET_BUSRCON(fetblen, fbbmsel, bfsss, fdbken,
+        bfcmsel, naa, ecse, ebse, dba, waitinv, bcgen, wait, aap).
+
+    infineon,bus-write-config:
+      type: int
+      required: true
+      description: |
+        Options for writing (register BUSWCON), without the device type.
+        Use XMC4XXX_EBU_SET_BUSWCON(fetblen, fbbmsel, naa, ecse, ebse, waitinv,
+        bcgen, wait, aap, lockcs).
+
+    infineon,bus-read-timing:
+      type: int
+      required: true
+      description: |
+        Timing for reading (register BUSRAP). Use XMC4XXX_EBU_SET_BUSRAP(rddtacs,
+        rdrecovc, waitrdc, datac, extclock, extdata, cmddelay, aholdc, addrc).
+
+    infineon,bus-write-timing:
+      type: int
+      required: true
+      description: |
+        Timing for writing (register BUSWAP). Use XMC4XXX_EBU_SET_BUSWAP(wrdtacs,
+        wrrecovc, waitwrc, datac, extclock, extdata, cmddelay, aholdc, addrc).

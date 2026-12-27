@@ -105,4 +105,9 @@ config HAS_XMCLIB_DSD
 	help
 	  Enable XMCLIB DSD
 
+config HAS_XMCLIB_EBU
+	bool
+	help
+	  Enable XMCLIB EBU
+
 endif # HAS_XMCLIB

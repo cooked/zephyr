@@ -35,6 +35,7 @@ source "drivers/memc/Kconfig.sifive"
 source "drivers/memc/Kconfig.siwx91x_qspi"
 source "drivers/memc/Kconfig.smartbond"
 source "drivers/memc/Kconfig.stm32"
+source "drivers/memc/Kconfig.xmc4xxx"
 # zephyr-keep-sorted-stop
 
 module = MEMC

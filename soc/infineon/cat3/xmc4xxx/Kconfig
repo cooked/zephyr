@@ -30,3 +30,4 @@ config SOC_SERIES_XMC4XXX
 	select HAS_XMCLIB_FCE
 	select HAS_XMCLIB_DAC
 	select HAS_XMCLIB_DSD
+	select HAS_XMCLIB_EBU

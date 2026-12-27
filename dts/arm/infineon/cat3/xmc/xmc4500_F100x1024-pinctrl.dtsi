@@ -967,4 +967,194 @@
 	/omit-if-no-ref/ dsd_mclk_p3_4_ch3: dsd_mclk_p3_4_ch3 {
 		pinmux = <XMC4XXX_PINMUX_SET(3, 4, 4)>;
 	};
+
+	/omit-if-no-ref/ ebu_p0_2_ad0: ebu_p0_2_ad0 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 2, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_3_ad1: ebu_p0_3_ad1 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 3, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_4_ad2: ebu_p0_4_ad2 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 4, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_5_ad3: ebu_p0_5_ad3 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 5, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_6_adv: ebu_p0_6_adv {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 6, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_7_ad6: ebu_p0_7_ad6 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 7, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_8_ad7: ebu_p0_8_ad7 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 8, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_9_cs1: ebu_p0_9_cs1 {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 9, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_11_breq: ebu_p0_11_breq {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 11, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p0_12_hlda_out: ebu_p0_12_hlda_out {
+		pinmux = <XMC4XXX_PINMUX_SET(0, 12, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_2_ad14: ebu_p1_2_ad14 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 2, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_3_ad15: ebu_p1_3_ad15 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 3, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_6_ad10: ebu_p1_6_ad10 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 6, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_7_ad11: ebu_p1_7_ad11 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 7, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_8_ad12: ebu_p1_8_ad12 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 8, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_9_ad13: ebu_p1_9_ad13 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 9, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_12_ad16: ebu_p1_12_ad16 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 12, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_13_ad17: ebu_p1_13_ad17 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 13, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_14_ad18: ebu_p1_14_ad18 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 14, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p1_15_ad19: ebu_p1_15_ad19 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 15, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_0_ad20: ebu_p2_0_ad20 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 0, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_1_ad21: ebu_p2_1_ad21 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 1, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_2_ad22: ebu_p2_2_ad22 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 2, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_3_ad23: ebu_p2_3_ad23 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 3, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_4_ad24: ebu_p2_4_ad24 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 4, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_5_ad25: ebu_p2_5_ad25 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 5, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_8_ad26: ebu_p2_8_ad26 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 8, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_9_ad27: ebu_p2_9_ad27 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 9, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_10_ad28: ebu_p2_10_ad28 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 10, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_14_bc0: ebu_p2_14_bc0 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 14, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p2_15_bc1: ebu_p2_15_bc1 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 15, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p3_0_rd: ebu_p3_0_rd {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 0, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p3_1_rd_nwr: ebu_p3_1_rd_nwr {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 1, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p3_2_cs0: ebu_p3_2_cs0 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 2, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p3_5_ad4: ebu_p3_5_ad4 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 5, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p3_6_ad5: ebu_p3_6_ad5 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 6, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p4_0_ad8: ebu_p4_0_ad8 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 0, 0)>;
+		hwctrl = "periph2";
+	};
+
+	/omit-if-no-ref/ ebu_p4_1_ad9: ebu_p4_1_ad9 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 1, 0)>;
+		hwctrl = "periph2";
+	};
 };
