@@ -48,4 +48,5 @@ zephyr_library_sources_ifdef(CONFIG_DAC_SAMD5X dac_samd5x.c)
 zephyr_library_sources_ifdef(CONFIG_DAC_SILABS_VDAC dac_silabs_vdac.c)
 zephyr_library_sources_ifdef(CONFIG_DAC_STM32 dac_stm32.c)
 zephyr_library_sources_ifdef(CONFIG_DAC_TEST dac_test.c)
+zephyr_library_sources_ifdef(CONFIG_DAC_XMC4XXX dac_xmc4xxx.c)
 # zephyr-keep-sorted-stop

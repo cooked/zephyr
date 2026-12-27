@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config DAC_XMC4XXX
+	bool "Infineon XMC4xxx DAC driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_DAC_ENABLED
+	help
+	  Enable the driver for the DAC of the Infineon XMC4xxx series.

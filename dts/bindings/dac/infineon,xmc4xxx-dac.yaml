@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon XMC4xxx DAC with two 12 bit channels. Channel 0 is connected to
+  P14.8 and channel 1 to P14.9.
+
+  The outputs are always buffered. Their range is not rail to rail: with a
+  supply of 3.3 V it is nominally 0.3 V for the value 0 to 2.5 V for the value
+  4095.
+
+compatible: "infineon,xmc4xxx-dac"
+
+include: dac-controller.yaml
+
+properties:
+  reg:
+    required: true
+
+  "#io-channel-cells":
+    const: 1
+
+io-channel-cells:
+  - output

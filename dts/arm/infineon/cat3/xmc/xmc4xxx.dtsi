@@ -284,6 +284,19 @@
 			status = "disabled";
 		};
 
+		dac: dac@48018000 {
+			compatible = "infineon,xmc4xxx-dac";
+			reg = <0x48018000 0x100>;
+			#io-channel-cells = <1>;
+			status = "disabled";
+		};
+
+		crc: crc@50020000 {
+			compatible = "infineon,xmc4xxx-fce";
+			reg = <0x50020000 0x400>;
+			status = "disabled";
+		};
+
 		sdmmc: sdmmc@4801c000 {
 			compatible = "infineon,xmc4xxx-sdmmc";
 			reg = <0x4801c000 0x100>;

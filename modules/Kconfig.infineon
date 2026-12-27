@@ -80,4 +80,14 @@ config HAS_XMCLIB_SDMMC
 	help
 	  Enable XMCLIB SDMMC
 
+config HAS_XMCLIB_FCE
+	bool
+	help
+	  Enable XMCLIB FCE
+
+config HAS_XMCLIB_DAC
+	bool
+	help
+	  Enable XMCLIB DAC
+
 endif # HAS_XMCLIB

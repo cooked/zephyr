@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx flexible CRC engine (FCE)
+
+description: |
+  CRC calculation unit with the fixed polynomials 0x04C11DB7 (32 bit),
+  0x1021 (16 bit) and 0x1D (8 bit).
+
+compatible: "infineon,xmc4xxx-fce"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

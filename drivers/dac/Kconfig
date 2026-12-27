@@ -62,6 +62,7 @@ source "drivers/dac/Kconfig.samd5x"
 source "drivers/dac/Kconfig.silabs"
 source "drivers/dac/Kconfig.stm32"
 source "drivers/dac/Kconfig.test"
+source "drivers/dac/Kconfig.xmc4xxx"
 # zephyr-keep-sorted-stop
 
 endif # DAC

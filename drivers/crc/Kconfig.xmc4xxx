@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config CRC_XMC4XXX
+	bool "Infineon XMC4xxx CRC driver"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_FCE_ENABLED
+	select CRC_DRIVER_HAS_CRC16_CCITT
+	select CRC_DRIVER_HAS_CRC16_ITU_T
+	select CRC_DRIVER_HAS_CRC32_IEEE
+	select CRC_DRIVER_HAS_CRC32_MPEG2
+	help
+	  Enable the driver for the flexible CRC engine (FCE) of the Infineon
+	  XMC4xxx series.
