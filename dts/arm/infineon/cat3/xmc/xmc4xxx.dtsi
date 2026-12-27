@@ -95,6 +95,20 @@
 			status = "disabled";
 		};
 
+		posif0: qdec@40028000 {
+			compatible = "infineon,xmc4xxx-qdec";
+			reg = <0x40028000 0x4000>, <0x4000c000 0x4000>;
+			reg-names = "posif", "ccu4";
+			status = "disabled";
+		};
+
+		posif1: qdec@4002c000 {
+			compatible = "infineon,xmc4xxx-qdec";
+			reg = <0x4002c000 0x4000>, <0x40010000 0x4000>;
+			reg-names = "posif", "ccu4";
+			status = "disabled";
+		};
+
 		pwm_ccu42: ccu42@40014000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x40014000 0x4000>;

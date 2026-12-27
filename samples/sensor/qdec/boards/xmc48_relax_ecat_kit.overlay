@@ -1,0 +1,31 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Phase A: P14.7 (X1 pin 25), phase B: P14.6 (X1 pin 26) */
+
+/ {
+	aliases {
+		qdec0 = &posif0;
+	};
+};
+
+&posif0 {
+	pinctrl-0 = <&posif_in0_p14_7_posif0 &posif_in1_p14_6_posif0>;
+	pinctrl-names = "default";
+	phase-a-src = "B";
+	phase-b-src = "B";
+	counts-per-revolution = <4096>;
+	status = "okay";
+};
+
+&posif_in0_p14_7_posif0 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};
+
+&posif_in1_p14_6_posif0 {
+	drive-strength = "strong-soft-edge";
+	hwctrl = "disabled";
+};

@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: Infineon XMC4xxx quadrature decoder
+
+description: |
+  Decoder for rotary encoders based on the position interface (POSIF).
+
+  The position is counted by a CCU4 module, which has a fixed connection to the
+  position interface: CCU40 for posif0 and CCU41 for posif1. The module cannot be
+  used for PWM or as a counter at the same time, so do not enable the nodes
+  pwm_ccu4x and counter_ccu4x of the same module.
+
+  Example:
+
+    &posif0 {
+      pinctrl-0 = <&posif_in0_p1_3_posif0 &posif_in1_p1_2_posif0>;
+      pinctrl-names = "default";
+      phase-a-src = "A";
+      phase-b-src = "A";
+      counts-per-revolution = <4096>;
+      status = "okay";
+    };
+
+compatible: "infineon,xmc4xxx-qdec"
+
+include: [sensor-device.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  phase-a-src:
+    type: string
+    required: true
+    enum: ["A", "B", "C", "D"]
+    description: |
+      Input IN0 of the position interface that is used for phase A, or for the
+      clock. A and B are pins, C is the boundary flag 0 of the ADC group 1 and D
+      is the output PDOUT0 of ERU1.
+
+  phase-b-src:
+    type: string
+    required: true
+    enum: ["A", "B", "C", "D"]
+    description: |
+      Input IN1 of the position interface that is used for phase B, or for the
+      direction. A and B are pins, C is the boundary flag 1 of the ADC group 1
+      and D is the output PDOUT1 of ERU1.
+
+  index-src:
+    type: string
+    enum: ["A", "B", "C", "D"]
+    description: |
+      Input IN2 of the position interface that is used for the index signal. If
+      this property is present, the index signal resets the position to zero.
+      Without it, the position is only zero at startup.
+
+  encoder-type:
+    type: string
+    default: "quadrature"
+    enum: ["quadrature", "clock-direction"]
+    description: |
+      Signals of the encoder: two phases, for which all edges are counted, or a
+      clock and a direction. An index signal is only supported with two phases.
+
+  counts-per-revolution:
+    type: int
+    required: true
+    description: |
+      Number of counts for each revolution. For an encoder with two phases, this
+      is four times the number of pulses of one phase.
+
+  reverse-direction:
+    type: boolean
+    description: |
+      Count up if phase B leads phase A, instead of phase A leading phase B. This
+      has no effect for encoders with a clock and a direction.
+
+  input-filter-cycles:
+    type: int
+    default: 0
+    enum: [0, 1, 2, 4, 8, 16, 32, 64]
+    description: |
+      Number of cycles of the CCU clock for which an input has to be stable.

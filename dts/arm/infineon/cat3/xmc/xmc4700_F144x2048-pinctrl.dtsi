@@ -1711,4 +1711,52 @@
 		pinmux = <XMC4XXX_PINMUX_SET(1, 13, 0)>;
 		hwctrl = "periph1";
 	};
+
+	/omit-if-no-ref/ posif_in0_p1_3_posif0: posif_in0_p1_3_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 3, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in0_p14_7_posif0: posif_in0_p14_7_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(14, 7, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in1_p1_2_posif0: posif_in1_p1_2_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 2, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in1_p14_6_posif0: posif_in1_p14_6_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(14, 6, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in2_p1_1_posif0: posif_in2_p1_1_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 1, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in2_p14_5_posif0: posif_in2_p14_5_posif0 {
+		pinmux = <XMC4XXX_PINMUX_SET(14, 5, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in0_p2_5_posif1: posif_in0_p2_5_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 5, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in1_p2_4_posif1: posif_in1_p2_4_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 4, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in2_p2_3_posif1: posif_in2_p2_3_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(2, 3, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in0_p3_10_posif1: posif_in0_p3_10_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 10, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in1_p3_9_posif1: posif_in1_p3_9_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 9, 0)>;
+	};
+
+	/omit-if-no-ref/ posif_in2_p3_8_posif1: posif_in2_p3_8_posif1 {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 8, 0)>;
+	};
 };

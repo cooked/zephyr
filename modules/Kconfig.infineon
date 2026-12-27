@@ -50,6 +50,11 @@ config HAS_XMCLIB_CCU
 	help
 	  Enable XMCLIB CCU4/CCU8
 
+config HAS_XMCLIB_POSIF
+	bool
+	help
+	  Enable XMCLIB POSIF
+
 config HAS_XMCLIB_WDT
 	bool
 	help

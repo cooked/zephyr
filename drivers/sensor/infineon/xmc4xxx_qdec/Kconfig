@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config XMC4XXX_QDEC
+	bool "Infineon XMC4xxx quadrature decoder"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_QDEC_ENABLED
+	select PINCTRL
+	help
+	  Enable the driver for quadrature encoders on the Infineon XMC4xxx
+	  series, which uses the position interface (POSIF) together with two
+	  timers of a CCU4 module.
