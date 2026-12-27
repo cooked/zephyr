@@ -120,6 +120,7 @@ tests:
   drivers.can.build_all.xmc4xxx:
     platform_allow:
       - xmc47_relax_kit
+      - xmc48_relax_ecat_kit
   # Test definition for CAN transceiver drivers.
   drivers.can.build_all.transceivers:
     extra_configs:

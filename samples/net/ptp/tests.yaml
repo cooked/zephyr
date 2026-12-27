@@ -44,3 +44,4 @@ tests:
       - frdm_mcxe31b
       - frdm_mcxn947/mcxn947/cpu0
       - xmc47_relax_kit
+      - xmc48_relax_ecat_kit

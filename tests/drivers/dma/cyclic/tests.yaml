@@ -6,6 +6,7 @@ tests:
       - dma
     platform_allow:
       - xmc47_relax_kit
+      - xmc48_relax_ecat_kit
       - xmc45_relax_kit
       - pic32cz_ca80_cult
       - sam_e54_xpro

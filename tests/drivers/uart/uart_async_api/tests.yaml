@@ -59,6 +59,7 @@ tests:
     platform_exclude:
       - xmc45_relax_kit
       - xmc47_relax_kit
+      - xmc48_relax_ecat_kit
     build_only: true
     integration_platforms:
       - qemu_cortex_m0
