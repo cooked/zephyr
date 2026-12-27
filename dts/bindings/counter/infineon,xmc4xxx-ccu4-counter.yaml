@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon XMC4xxx capture compare unit 4 (CCU4) used as a counter.
+
+  The counter takes all four slices of the module: two of them form a 32 bit
+  timer, the other two provide one alarm channel each. A module cannot be used
+  for PWM and as a counter at the same time, so enable only one of the nodes
+  counter_ccu4x and pwm_ccu4x.
+
+  The hardware has no 32 bit period register. A top value is supported if
+  (top + 1) is not above 65536, or is a product of two factors that are not
+  above 65536. This includes the default top value of 0xffffffff.
+
+    &counter_ccu41 {
+      prescaler = <4>;
+      status = "okay";
+    };
+
+compatible: "infineon,xmc4xxx-ccu4-counter"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  prescaler:
+    type: int
+    default: 4
+    description: |
+      The counter runs with the CCU clock divided by 2^prescaler. The range is
+      0 to 15. With a CCU clock of 144 MHz, the default gives 9 MHz.

@@ -67,6 +67,13 @@
 			status = "disabled";
 		};
 
+		counter_ccu40: counter@4000c000 {
+			compatible = "infineon,xmc4xxx-ccu4-counter";
+			reg = <0x4000c000 0x4000>;
+			interrupts = <44 1>, <45 1>, <46 1>;
+			status = "disabled";
+		};
+
 		pwm_ccu41: ccu41@40010000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x40010000 0x4000>;
@@ -74,10 +81,24 @@
 			status = "disabled";
 		};
 
+		counter_ccu41: counter@40010000 {
+			compatible = "infineon,xmc4xxx-ccu4-counter";
+			reg = <0x40010000 0x4000>;
+			interrupts = <48 1>, <49 1>, <50 1>;
+			status = "disabled";
+		};
+
 		pwm_ccu42: ccu42@40014000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x40014000 0x4000>;
 			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		counter_ccu42: counter@40014000 {
+			compatible = "infineon,xmc4xxx-ccu4-counter";
+			reg = <0x40014000 0x4000>;
+			interrupts = <52 1>, <53 1>, <54 1>;
 			status = "disabled";
 		};
 
@@ -121,6 +142,13 @@
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x48004000 0x4000>;
 			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		counter_ccu43: counter@48004000 {
+			compatible = "infineon,xmc4xxx-ccu4-counter";
+			reg = <0x48004000 0x4000>;
+			interrupts = <56 1>, <57 1>, <58 1>;
 			status = "disabled";
 		};
 
