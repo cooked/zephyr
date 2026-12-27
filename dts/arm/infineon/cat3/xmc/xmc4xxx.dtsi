@@ -65,6 +65,16 @@
 			status = "disabled";
 		};
 
+		dsd: adc@40008000 {
+			compatible = "infineon,xmc4xxx-dsd";
+			reg = <0x40008000 0x4000>;
+			interrupts = <34 62>, <35 62>, <36 62>, <37 62>;
+			#io-channel-cells = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
 		pwm_ccu40: ccu40@4000c000 {
 			compatible = "infineon,xmc4xxx-ccu4-pwm";
 			reg = <0x4000c000 0x4000>;

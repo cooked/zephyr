@@ -156,3 +156,8 @@ tests:
       - dma
     platform_allow:
       - sixg301_rb4407a
+  drivers.adc.xmc4xxx_dsd:
+    extra_args:
+      - DTC_OVERLAY_FILE="boards/xmc48_relax_ecat_kit_dsd.overlay"
+    platform_allow:
+      - xmc48_relax_ecat_kit

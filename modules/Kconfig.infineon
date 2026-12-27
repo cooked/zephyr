@@ -100,4 +100,9 @@ config HAS_XMCLIB_DAC
 	help
 	  Enable XMCLIB DAC
 
+config HAS_XMCLIB_DSD
+	bool
+	help
+	  Enable XMCLIB DSD
+
 endif # HAS_XMCLIB

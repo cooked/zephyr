@@ -10,3 +10,12 @@ config ADC_XMC4XXX
 	select PINCTRL
 	help
 	  Enable XMC4XXX adc driver.
+
+config ADC_XMC4XXX_DSD
+	bool "XMC4XXX delta-sigma demodulator"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_DSD_ENABLED
+	select PINCTRL
+	help
+	  Enable the driver for the delta-sigma demodulator (DSD), which reads
+	  external delta-sigma modulators.
