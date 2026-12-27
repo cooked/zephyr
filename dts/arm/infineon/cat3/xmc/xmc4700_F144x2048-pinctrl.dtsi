@@ -1641,4 +1641,54 @@
 	/omit-if-no-ref/ can_rx_p2_6_node5: can_rx_p2_6_node5 {
 		pinmux = <XMC4XXX_PINMUX_SET(2, 6, 0)>;	/* CAN input src = RXDB */
 	};
+
+	/omit-if-no-ref/ sdmmc_p3_6_clk: sdmmc_p3_6_clk {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 6, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p3_5_cmd: sdmmc_p3_5_cmd {
+		pinmux = <XMC4XXX_PINMUX_SET(3, 5, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p4_0_data0: sdmmc_p4_0_data0 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 0, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_6_data1: sdmmc_p1_6_data1 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 6, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_7_data2: sdmmc_p1_7_data2 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 7, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p4_1_data3: sdmmc_p4_1_data3 {
+		pinmux = <XMC4XXX_PINMUX_SET(4, 1, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_8_data4: sdmmc_p1_8_data4 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 8, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_9_data5: sdmmc_p1_9_data5 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 9, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_12_data6: sdmmc_p1_12_data6 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 12, 0)>;
+		hwctrl = "periph1";
+	};
+
+	/omit-if-no-ref/ sdmmc_p1_13_data7: sdmmc_p1_13_data7 {
+		pinmux = <XMC4XXX_PINMUX_SET(1, 13, 0)>;
+		hwctrl = "periph1";
+	};
 };

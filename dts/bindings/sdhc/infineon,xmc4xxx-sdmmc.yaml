@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon XMC4xxx SDMMC host controller.
+
+  The 48 MHz module clock is shared with the USB controller. The bus clock is
+  the module clock divided by a power of two of up to 256. The bus runs at
+  3.3 V only, so the UHS-I modes are not available.
+
+  The clock pin is a push-pull output. The command and data pins need a
+  pull-up. This can be the internal pull-up of the pins:
+
+    &sdmmc_p3_6_clk {
+      drive-strength = "strong-soft-edge";
+      drive-push-pull;
+    };
+
+    &sdmmc_p3_5_cmd {
+      drive-strength = "strong-soft-edge";
+      drive-push-pull;
+      bias-pull-up;
+    };
+
+    &sdmmc {
+      pinctrl-0 = <&sdmmc_p3_6_clk &sdmmc_p3_5_cmd &sdmmc_p4_0_data0
+                   &sdmmc_p1_6_data1 &sdmmc_p1_7_data2 &sdmmc_p4_1_data3>;
+      pinctrl-names = "default";
+      bus-width = <4>;
+      status = "okay";
+    };
+
+compatible: "infineon,xmc4xxx-sdmmc"
+
+include: [sdhc.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true
+
+  cd-gpios:
+    type: phandle-array
+    description: |
+      Card detect input. Without this property, a card is assumed to be always
+      present.

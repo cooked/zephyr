@@ -75,4 +75,9 @@ config HAS_XMCLIB_RTC
 	help
 	  Enable XMCLIB RTC
 
+config HAS_XMCLIB_SDMMC
+	bool
+	help
+	  Enable XMCLIB SDMMC
+
 endif # HAS_XMCLIB

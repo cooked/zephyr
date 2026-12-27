@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config SDHC_XMC4XXX
+	bool "Infineon XMC4xxx SDMMC host controller"
+	default y
+	depends on DT_HAS_INFINEON_XMC4XXX_SDMMC_ENABLED
+	select PINCTRL
+	select SDHC_SUPPORTS_NATIVE_MODE
+	help
+	  Enable the driver for the SDMMC host controller of the Infineon
+	  XMC4xxx series. The controller has no DMA support, so data is
+	  moved by the interrupt handler.
